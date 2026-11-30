@@ -140,7 +140,7 @@ export default function ProductDetail() {
     if (product.brand?.name) specs.push({ key: 'Marca', val: product.brand.name, icon: Layers, highlight: false });
     if (product.sku) specs.push({ key: 'SKU / Código', val: product.sku, icon: Layers, highlight: false });
     if (product.category?.name) specs.push({ key: 'Categoría', val: product.category.name, icon: Layers, highlight: false });
-    specs.push({ key: 'Garantía Directa', val: '1 Año Oficial SUPERLAPTOP', icon: ShieldCheck, highlight: false });
+    specs.push({ key: 'Garantía Directa', val: '12 meses', icon: ShieldCheck, highlight: false });
     specs.push({ key: 'Estado del Producto', val: 'Nuevo / 100% Original Sellado', icon: CheckCircle, highlight: false });
 
     // Parse and expand ALL attributes from technical_specs (specs_map, atributos array, or plain object)
@@ -574,14 +574,14 @@ export default function ProductDetail() {
                 </button>
               </div>
 
-              {/* Add to Cart Button (Fluid typography and multi-line wrapping text) */}
+              {/* Add to Cart Button (Outline dark style) */}
               <button
                 onClick={() => addItem(product, quantity)}
                 disabled={!canPurchase}
-                className={`flex-1 font-semibold py-2.5 sm:py-3.5 px-3 sm:px-6 rounded-md flex items-center justify-center space-x-1.5 sm:space-x-2 shadow-lg transition-transform text-[11px] sm:text-xs md:text-sm text-center leading-tight whitespace-normal break-words min-h-[44px] ${
+                className={`flex-1 font-semibold py-2.5 sm:py-3.5 px-3 sm:px-6 rounded-md flex items-center justify-center space-x-1.5 sm:space-x-2 transition-all text-[11px] sm:text-xs md:text-sm text-center leading-tight whitespace-normal break-words min-h-[44px] ${
                   canPurchase
-                    ? 'bg-brand-red hover:bg-brand-red-hover text-white cursor-pointer active:scale-95'
-                    : 'bg-gray-200 text-gray-400 cursor-not-allowed opacity-60 pointer-events-none shadow-none'
+                    ? 'bg-white border-2 border-slate-900 text-slate-900 hover:bg-slate-900 hover:text-white cursor-pointer active:scale-95'
+                    : 'bg-gray-200 border-2 border-gray-200 text-gray-400 cursor-not-allowed opacity-60 pointer-events-none shadow-none'
                 }`}
               >
                 <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
@@ -591,7 +591,7 @@ export default function ProductDetail() {
               </button>
             </div>
 
-            {/* Buy Now Button (Same full width as WhatsApp button) */}
+            {/* Buy Now Button (Primary brand-red solid CTA) */}
             <button
               type="button"
               onClick={() => {
@@ -603,7 +603,7 @@ export default function ProductDetail() {
               disabled={!canPurchase}
               className={`w-full font-semibold py-2.5 sm:py-3.5 px-3 sm:px-6 rounded-md flex items-center justify-center space-x-2 shadow-lg transition-transform text-[11px] sm:text-xs md:text-sm text-center leading-tight whitespace-normal break-words min-h-[44px] ${
                 canPurchase
-                  ? 'bg-brand-dark hover:bg-slate-800 text-white cursor-pointer active:scale-95'
+                  ? 'bg-brand-red hover:bg-brand-red-hover text-white cursor-pointer active:scale-95'
                   : 'bg-gray-200 text-gray-400 cursor-not-allowed opacity-60 pointer-events-none shadow-none'
               }`}
             >
@@ -611,7 +611,7 @@ export default function ProductDetail() {
               <span>Comprar ahora</span>
             </button>
 
-            {/* Direct WhatsApp Purchase Button (Fluid typography and multi-line wrapping text) */}
+            {/* Direct WhatsApp Purchase Button (Outline green #25D366) */}
             <a
               href={generateWhatsAppOrderUrl([{
                 name: product.name,
@@ -621,7 +621,7 @@ export default function ProductDetail() {
               }])}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full bg-[#25D366] hover:bg-[#20ba5a] text-white font-semibold py-2.5 sm:py-3.5 px-3 sm:px-6 rounded-md flex items-center justify-center space-x-2 shadow-lg transition-transform active:scale-95 text-[11px] sm:text-xs md:text-sm text-center leading-tight whitespace-normal break-words min-h-[44px] cursor-pointer"
+              className="w-full bg-white border-2 border-[#25D366] text-[#1ea851] hover:bg-[#25D366]/10 font-semibold py-2.5 sm:py-3.5 px-3 sm:px-6 rounded-md flex items-center justify-center space-x-2 transition-all active:scale-95 text-[11px] sm:text-xs md:text-sm text-center leading-tight whitespace-normal break-words min-h-[44px] cursor-pointer"
             >
               <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
               <span className="break-words">
@@ -637,7 +637,7 @@ export default function ProductDetail() {
               </div>
               <div className="flex items-center space-x-2 text-gray-600 bg-gray-50 p-2 sm:p-2.5 rounded-md border border-gray-100 min-w-0">
                 <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-600 flex-shrink-0" />
-                <span className="break-words leading-tight">Garantía Oficial SUPERLAPTOP</span>
+                <span className="break-words leading-tight">Garantía Oficial 12 meses</span>
               </div>
             </div>
           </div>

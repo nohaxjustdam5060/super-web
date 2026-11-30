@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Search, ShoppingCart, User, Cpu, Menu, X, ShieldCheck, Truck, Headphones, Phone,
   ChevronDown, ChevronRight, Laptop, Gamepad2, Briefcase, Smile, Feather, RefreshCw,
   Monitor, Tv, Box, HardDrive, Database, Layers, Zap, Settings, Smartphone, Tablet,
   Watch, Keyboard, Square, Radio, Mic, BatteryCharging, Wifi, Sliders, Printer,
   Projector, Sparkles, Flame, Loader2, TabletSmartphone, BrainCircuit, Minimize2,
-  CircuitBoard, MemoryStick, Server, SlidersHorizontal, Backpack, Volume2
+  CircuitBoard, MemoryStick, Server, SlidersHorizontal, Backpack, Volume2, Lock
 } from 'lucide-react';
 import { useCartStore } from '../store/useCartStore';
 import { useAuthStore } from '../store/useAuthStore';
@@ -244,6 +244,7 @@ export default function Navbar() {
   }, [isTopBarPaused]);
 
   const navigate = useNavigate();
+  const location = useLocation();
   const navRef = useRef(null);
 
   const cartItems = useCartStore((state) => state.items);
@@ -300,6 +301,37 @@ export default function Navbar() {
       return () => observer.disconnect();
     }
   }, [currentCategory, displayedCategory]);
+
+  const isCheckoutRoute = location.pathname === '/checkout';
+
+  if (isCheckoutRoute) {
+    return (
+      <header className="sticky top-0 z-50 bg-brand-dark border-b border-white/10 shadow-sm">
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-4 min-h-[60px] md:min-h-[72px]">
+          <Link to="/" className="flex items-center justify-start group shrink-0" title="Ir al Inicio - SUPERLAPTOP">
+            <img
+              src="/images/logov2.jpg"
+              alt="SuperLaptop"
+              className="h-9 sm:h-10 md:h-12 lg:h-14 w-auto max-w-[220px] sm:max-w-[260px] md:max-w-[300px] object-contain object-left group-hover:scale-105 transition-transform"
+            />
+          </Link>
+
+          <div className="flex items-center gap-3 sm:gap-5 text-xs">
+            <span className="flex items-center gap-1.5 text-white font-medium">
+              <Lock className="w-4 h-4 text-white shrink-0" />
+              <span>Compra 100% Segura</span>
+            </span>
+            <Link
+              to="/catalog"
+              className="hidden sm:inline-flex items-center text-slate-300 hover:text-white font-medium border border-slate-700 hover:border-slate-500 px-3 py-1.5 rounded-md transition-colors"
+            >
+              Volver a la tienda
+            </Link>
+          </div>
+        </div>
+      </header>
+    );
+  }
 
   return (
     <>

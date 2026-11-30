@@ -214,18 +214,18 @@ export default function Home() {
             />
             {/* Gradient Overlay (Reduced opacity for better product visibility) */}
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent z-10 pointer-events-none" />
-            {/* Red Accent Bar */}
-            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-brand-red-accent via-amber-400 to-transparent z-10" />
+            {/* Red to Magenta Accent Bar */}
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-brand-red via-fuchsia-500 to-transparent z-10" />
 
             {/* Content */}
             <div className="space-y-3 max-w-md z-20">
-              <span className="inline-block text-[11px] font-semibold text-amber-400 uppercase tracking-widest bg-amber-500/20 border border-amber-500/30 px-3 py-1 rounded-md">
+              <span className="inline-block text-[11px] font-semibold text-fuchsia-300 uppercase tracking-widest bg-gradient-to-r from-brand-red/25 to-fuchsia-500/25 border border-fuchsia-400/35 px-3 py-1 rounded-md">
                 EQUIPAMIENTO PROFESIONAL
               </span>
-              <h3 className="text-3xl sm:text-4xl font-semibold tracking-tight leading-none font-heading text-white group-hover:text-amber-300 transition-colors duration-200">
+              <h3 className="text-3xl sm:text-4xl font-semibold tracking-tight leading-none font-heading text-white group-hover:text-fuchsia-300 transition-colors duration-200">
                 Workstations & All in One
               </h3>
-              <div className="pt-2 flex items-center text-xs font-semibold uppercase tracking-wider text-white group-hover:text-amber-400 transition-colors duration-200 space-x-1.5">
+              <div className="pt-2 flex items-center text-xs font-semibold uppercase tracking-wider text-white group-hover:text-fuchsia-400 transition-colors duration-200 space-x-1.5">
                 <span>VER TODO</span>
                 <ChevronRight className="w-4 h-4 transform group-hover:translate-x-1.5 transition-transform duration-300 ease-out" />
               </div>

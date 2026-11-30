@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { ShieldCheck, CreditCard, Truck, CheckCircle2, ArrowRight, ArrowLeft, Building2, FileText, Check, Copy, Clock, MessageSquare, MapPin, Store, AlertCircle, Info, PackageCheck } from 'lucide-react';
+import { ShieldCheck, CreditCard, Truck, CheckCircle2, ArrowRight, ArrowLeft, Building2, FileText, Check, Copy, Clock, MessageSquare, MapPin, Store, AlertCircle, Info, PackageCheck, ChevronDown } from 'lucide-react';
 import { useCartStore } from '../store/useCartStore';
 import { useAuthStore } from '../store/useAuthStore';
 import CheckoutButton from '../components/CheckoutButton';
@@ -39,6 +39,124 @@ function detectDocumentType(doc) {
   return 'DNI';
 }
 
+const PERU_DEPARTMENTS = [
+  'Amazonas', 'Áncash', 'Apurímac', 'Arequipa', 'Ayacucho',
+  'Cajamarca', 'Callao', 'Cusco', 'Huancavelica', 'Huánuco',
+  'Ica', 'Junín', 'La Libertad', 'Lambayeque', 'Lima',
+  'Loreto', 'Madre de Dios', 'Moquegua', 'Pasco', 'Piura',
+  'Puno', 'San Martín', 'Tacna', 'Tumbes', 'Ucayali'
+];
+
+const HOME_DELIVERY_DEPARTMENTS = ['Lima', 'Callao'];
+
+function MinimalSelect({
+  id,
+  value,
+  onChange,
+  options,
+  placeholder = 'Seleccionar...',
+  hasError = false,
+  className = '',
+  ariaLabel
+}) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    const handleEscape = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, []);
+
+  const normalizedOptions = options.map((opt) =>
+    typeof opt === 'string' ? { value: opt, label: opt } : opt
+  );
+  const selectedOption = normalizedOptions.find((opt) => opt.value === value);
+
+  return (
+    <div ref={containerRef} className={`relative ${className}`}>
+      <button
+        id={id}
+        type="button"
+        aria-label={ariaLabel}
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+        className={`w-full bg-white rounded-xl px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm text-left flex items-center justify-between gap-2 outline-none transition-all duration-150 cursor-pointer ${
+          hasError
+            ? 'border-2 border-brand-red focus:border-brand-red focus:ring-2 focus:ring-brand-red/20'
+            : open
+            ? 'border border-brand-red ring-2 ring-brand-red/20'
+            : 'border border-gray-300 hover:border-gray-400 focus:border-brand-red focus:ring-2 focus:ring-brand-red/20'
+        }`}
+      >
+        <span className={`truncate ${selectedOption ? 'text-gray-800 font-medium' : 'text-gray-400'}`}>
+          {selectedOption ? selectedOption.label : placeholder}
+        </span>
+        <ChevronDown
+          className={`w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200 ${
+            open ? 'rotate-180 text-brand-red' : ''
+          }`}
+        />
+      </button>
+
+      {open && (
+        <div
+          role="listbox"
+          className="absolute left-0 right-0 mt-1.5 bg-white border border-gray-200 rounded-xl shadow-lg z-40 py-1 max-h-60 overflow-y-auto"
+        >
+          {normalizedOptions.map((opt) => {
+            const isSelected = opt.value === value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                role="option"
+                aria-selected={isSelected}
+                onClick={() => {
+                  onChange(opt.value);
+                  setOpen(false);
+                }}
+                className={`w-full px-3 py-2 text-xs sm:text-sm text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                  isSelected
+                    ? 'bg-red-50/50 text-brand-red font-semibold'
+                    : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
+                }`}
+              >
+                <span className="truncate">{opt.label}</span>
+                {isSelected && <Check className="w-3.5 h-3.5 text-brand-red shrink-0" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Helper: Shared circular radio/checkbox indicator matching shipping method style
+function SelectionRadio({ selected }) {
+  return (
+    <div
+      className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+        selected ? 'border-brand-red bg-brand-red' : 'border-gray-300'
+      }`}
+    >
+      {selected && <Check className="w-2.5 h-2.5 text-white stroke-[3]" />}
+    </div>
+  );
+}
+
 // Helper: Render dedicated vector icon for each shipping method
 function renderShippingMethodIcon(method, isSelected) {
   const code = String(method?.code || '').toLowerCase();
@@ -46,7 +164,7 @@ function renderShippingMethodIcon(method, isSelected) {
   const isPickup = code.includes('pickup') || code.includes('recojo') || name.includes('recojo') || name.includes('tienda') || Number(method?.cost) === 0;
   const isProvincia = code.includes('provincia') || code.includes('agencia') || name.includes('provincia') || name.includes('agencia');
 
-  const iconClass = `w-5 h-5 mr-2 flex-shrink-0 transition-colors ${
+  const iconClass = `w-4 h-4 flex-shrink-0 transition-colors ${
     isSelected ? 'text-slate-900' : 'text-slate-700'
   }`;
 
@@ -152,17 +270,25 @@ export default function Checkout() {
   // Payment Method Selection ('mercadopago' or 'bank_transfer')
   const [paymentMethod, setPaymentMethod] = useState('mercadopago');
 
-  // Check whether current selected shipping method is Store Pickup
+  // Check whether current selected shipping method is Store Pickup or Province Shipping
   const isPickup = Boolean(
     selectedShippingMethod?.code === 'pickup' ||
     Number(selectedShippingMethod?.cost) === 0 ||
     selectedShippingMethod?.name?.toLowerCase().includes('recojo')
   );
 
+  const isProvince = Boolean(
+    selectedShippingMethod?.code === 'province' ||
+    selectedShippingMethod?.code?.toLowerCase().includes('provincia') ||
+    selectedShippingMethod?.name?.toLowerCase().includes('provincia') ||
+    selectedShippingMethod?.name?.toLowerCase().includes('agencia')
+  );
+
   // Form Validation & Inline Feedback States
   const [errors, setErrors] = useState({});
   const [couponMessage, setCouponMessage] = useState({ type: '', text: '' });
   const [submitError, setSubmitError] = useState('');
+  const [copiedBankKey, setCopiedBankKey] = useState(null);
 
   // Clear a specific field's error when user modifies the input
   const clearError = (field) => {
@@ -263,6 +389,13 @@ export default function Checkout() {
     shippingAddress.province,
     shippingAddress.department
   ]);
+
+  // Keep department valid for Home Delivery (only Lima or Callao)
+  useEffect(() => {
+    if (!isPickup && !isProvince && !HOME_DELIVERY_DEPARTMENTS.includes(shippingAddress.department)) {
+      setShippingAddress((prev) => ({ ...prev, department: 'Lima' }));
+    }
+  }, [isPickup, isProvince, shippingAddress.department]);
 
   // Load Shipping Methods from API
   useEffect(() => {
@@ -576,7 +709,6 @@ export default function Checkout() {
     }
   };
 
-  const [copiedBankKey, setCopiedBankKey] = useState(null);
   const handleCopyBankInfo = (text, key) => {
     if (!text) return;
     navigator.clipboard.writeText(text);
@@ -592,13 +724,13 @@ export default function Checkout() {
     <div className="max-w-[1440px] mx-auto px-4 py-8 space-y-8">
       {/* Step Indicators */}
       <div className="flex items-center justify-center space-x-4 max-w-xl mx-auto">
-        <div className={`flex items-center space-x-2 text-sm font-semibold ${step === 1 ? 'text-brand-red' : 'text-gray-400'}`}>
+        <div className="flex items-center space-x-2 text-sm font-semibold text-brand-red transition-colors duration-200">
           <span className="w-7 h-7 rounded-full bg-brand-red text-white flex items-center justify-center text-xs">1</span>
           <span>Envío & Método</span>
         </div>
-        <div className="w-12 h-0.5 bg-gray-300" />
-        <div className={`flex items-center space-x-2 text-sm font-semibold ${step === 2 ? 'text-brand-red' : 'text-gray-400'}`}>
-          <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs ${step === 2 ? 'bg-brand-red text-white' : 'bg-gray-300 text-gray-700'}`}>2</span>
+        <div className={`w-12 h-0.5 transition-colors duration-300 ${step >= 2 ? 'bg-brand-red' : 'bg-gray-300'}`} />
+        <div className={`flex items-center space-x-2 text-sm font-semibold transition-colors duration-200 ${step === 2 ? 'text-brand-red' : 'text-gray-400'}`}>
+          <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs transition-colors duration-200 ${step === 2 ? 'bg-brand-red text-white' : 'bg-gray-300 text-gray-700'}`}>2</span>
           <span>Comprobante & Pago</span>
         </div>
       </div>
@@ -837,24 +969,14 @@ export default function Checkout() {
                       {[1, 2, 3].map((n) => (
                         <div
                           key={n}
-                          className="p-3 rounded-xl border-2 border-slate-200/70 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/30 animate-pulse flex flex-col justify-between min-h-[92px]"
+                          className="px-3 py-2.5 rounded-xl border-2 border-slate-200/70 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/30 animate-pulse flex items-center justify-between gap-2"
                         >
-                          <div className="space-y-1.5">
-                            <div className="flex items-center justify-between">
-                              <div className="w-4 h-4 rounded-full bg-slate-200 dark:bg-slate-700" />
-                              <div className="w-14 h-4 rounded-full bg-slate-200 dark:bg-slate-700" />
-                            </div>
-
-                            <div className="flex items-center space-x-1.5 pt-0.5">
-                              <div className="w-4 h-4 rounded-md bg-slate-200 dark:bg-slate-700 shrink-0" />
-                              <div className="h-3.5 w-3/4 rounded bg-slate-200 dark:bg-slate-700" />
-                            </div>
-
-                            <div className="space-y-1">
-                              <div className="h-2.5 w-full rounded bg-slate-200 dark:bg-slate-700" />
-                              <div className="h-2.5 w-2/3 rounded bg-slate-200 dark:bg-slate-700" />
-                            </div>
+                          <div className="flex items-center gap-2 flex-1 min-w-0">
+                            <div className="w-4 h-4 rounded-full bg-slate-200 dark:bg-slate-700 shrink-0" />
+                            <div className="w-4 h-4 rounded-md bg-slate-200 dark:bg-slate-700 shrink-0" />
+                            <div className="h-3.5 w-24 rounded bg-slate-200 dark:bg-slate-700" />
                           </div>
+                          <div className="w-12 h-4 rounded-full bg-slate-200 dark:bg-slate-700 shrink-0" />
                         </div>
                       ))}
                     </div>
@@ -864,37 +986,34 @@ export default function Checkout() {
                         const isSelected = selectedShippingMethod?.id === method.id;
                         const methodIsPickup = method.code === 'pickup' || Number(method.cost) === 0 || method.name?.toLowerCase().includes('recojo');
                         const displayName = method.name?.replace(/\s*\(\s*Agencia de Transporte\s*\)/i, '') || method.name;
-                        const displayDescription = method.description?.replace(/\s*\(\s*Shalom,\s*Olva,\s*Marvisur\s*\)/i, '') || method.description;
 
                         return (
                           <div
                             key={method.id}
                             onClick={() => setSelectedShippingMethod(method)}
-                            className={`p-3 rounded-xl border-2 cursor-pointer transition-all flex flex-col justify-between min-h-[86px] ${
+                            className={`px-3 py-2.5 rounded-xl border-2 cursor-pointer transition-all flex items-center justify-between gap-2 ${
                               isSelected
                                 ? 'border-brand-red bg-red-50/20 shadow-sm ring-1 ring-brand-red/30'
                                 : 'border-gray-200 hover:border-gray-300 bg-white'
                             }`}
                           >
-                            <div className="space-y-1.5">
-                              <div className="flex items-center justify-between">
-                                <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${isSelected ? 'border-brand-red bg-brand-red' : 'border-gray-300'}`}>
-                                  {isSelected && <Check className="w-2.5 h-2.5 text-white stroke-[3]" />}
-                                </div>
-                                <span className={`font-semibold text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full ${methodIsPickup ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-50 text-blue-800'}`}>
-                                  {methodIsPickup ? '¡Gratis!' : `S/ ${Number(method.cost).toFixed(2)}`}
-                                </span>
-                              </div>
-
-                              <p className="font-semibold text-gray-900 text-xs sm:text-sm flex items-center pt-0.5">
-                                {renderShippingMethodIcon(method, isSelected)}
-                                <span>{displayName}</span>
-                              </p>
-
-                              <p className="text-[11px] text-gray-500 leading-tight">
-                                {displayDescription}
-                              </p>
+                            <div className="flex items-center gap-2 min-w-0">
+                              <SelectionRadio selected={isSelected} />
+                              {renderShippingMethodIcon(method, isSelected)}
+                              <span className="font-semibold text-gray-900 text-[11px] sm:text-xs leading-tight">
+                                {displayName}
+                              </span>
                             </div>
+
+                            {methodIsPickup ? (
+                              <span className="font-semibold text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 shrink-0 whitespace-nowrap">
+                                ¡Gratis!
+                              </span>
+                            ) : (
+                              <span className="font-semibold text-[11px] sm:text-xs text-gray-800 shrink-0 whitespace-nowrap">
+                                S/ {Number(method.cost).toFixed(2)}
+                              </span>
+                            )}
                           </div>
                         );
                       })}
@@ -906,32 +1025,13 @@ export default function Checkout() {
                 {loadingShippingMethods && shippingMethods.length === 0 ? (
                   <div className="space-y-4 pt-1">
                     {/* Store Physical Info Card Skeleton */}
-                    <div className="bg-emerald-50/40 dark:bg-slate-800/40 border border-emerald-100/60 dark:border-slate-800 rounded-xl p-3.5 space-y-2.5 animate-pulse">
-                      <div className="flex items-center space-x-2">
-                        <div className="w-7 h-7 rounded-lg bg-slate-200 dark:bg-slate-700 shrink-0" />
-                        <div className="space-y-1 flex-1">
-                          <div className="h-3.5 w-48 rounded bg-slate-200 dark:bg-slate-700" />
-                          <div className="h-2.5 w-32 rounded bg-slate-200 dark:bg-slate-700" />
-                        </div>
+                    <div className="bg-white dark:bg-slate-800/40 border border-gray-200 dark:border-slate-800 rounded-xl px-4 py-3 space-y-2 animate-pulse">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="h-3.5 w-44 rounded bg-slate-200 dark:bg-slate-700" />
+                        <div className="h-3 w-20 rounded bg-slate-200 dark:bg-slate-700" />
                       </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
-                        <div className="bg-white/80 dark:bg-slate-800/80 p-2.5 rounded-lg border border-emerald-100/70 dark:border-slate-700/70 flex items-start space-x-2.5">
-                          <div className="w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-700 shrink-0" />
-                          <div className="space-y-1.5 flex-1 pt-0.5">
-                            <div className="h-2 w-14 rounded bg-slate-200 dark:bg-slate-700" />
-                            <div className="h-3 w-28 rounded bg-slate-200 dark:bg-slate-700" />
-                          </div>
-                        </div>
-
-                        <div className="bg-white/80 dark:bg-slate-800/80 p-2.5 rounded-lg border border-emerald-100/70 dark:border-slate-700/70 flex items-start space-x-2.5">
-                          <div className="w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-700 shrink-0" />
-                          <div className="space-y-1.5 flex-1 pt-0.5">
-                            <div className="h-2 w-18 rounded bg-slate-200 dark:bg-slate-700" />
-                            <div className="h-3 w-32 rounded bg-slate-200 dark:bg-slate-700" />
-                          </div>
-                        </div>
-                      </div>
+                      <div className="h-3 w-64 rounded bg-slate-200 dark:bg-slate-700" />
+                      <div className="h-2.5 w-56 rounded bg-slate-200 dark:bg-slate-700" />
                     </div>
 
                     {/* Store Pickup Form Fields Skeleton */}
@@ -959,49 +1059,23 @@ export default function Checkout() {
                 ) : isPickup ? (
                   /* CASE A: STORE PICKUP */
                   <div className="space-y-3.5 pt-1">
-                    {/* Store Physical Info Card */}
-                    <div className="bg-emerald-50/70 border border-emerald-200/80 rounded-xl p-3.5 space-y-2.5 shadow-xs">
-                      <div className="flex items-center space-x-2 text-emerald-900 font-semibold text-sm">
-                        <div className="w-7 h-7 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-700 shrink-0">
-                          <Store className="w-4 h-4" />
-                        </div>
-                        <div>
-                          <p className="text-xs sm:text-sm font-semibold text-emerald-900 leading-tight">Punto Oficial de Retiro en Tienda Física</p>
-                          <p className="text-[11px] text-emerald-700 font-medium">SUPERLAPTOP — Centro de Lima</p>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-emerald-950 font-medium">
-                        <div className="bg-white/90 p-2.5 rounded-lg border border-emerald-100 flex items-start space-x-2.5">
-                          <div className="bg-slate-100 dark:bg-slate-800 rounded-full p-1.5 shrink-0">
-                            <MapPin className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" strokeWidth={2} />
-                          </div>
-                          <div>
-                            <span className="text-[10.5px] font-medium text-emerald-800 block">Dirección:</span>
-                            <span className="font-semibold text-gray-900 text-xs">Jr. Velarde 172, Lima</span>
-                            <span className="text-[10px] text-gray-500 block">(Ref: Altura Wilson y Av. Bolivia, Cercado)</span>
-                          </div>
-                        </div>
-
-                        <div className="bg-white/90 p-2.5 rounded-lg border border-emerald-100 flex items-start space-x-2.5">
-                          <div className="bg-slate-100 dark:bg-slate-800 rounded-full p-1.5 shrink-0">
-                            <Clock className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" strokeWidth={2} />
-                          </div>
-                          <div>
-                            <span className="text-[10.5px] font-medium text-emerald-800 block">Horarios de Atención:</span>
-                            <span className="font-semibold text-gray-900 text-xs">Lun a Sáb: 9:30 AM – 7:30 PM</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="text-[11px] text-emerald-800 bg-emerald-100/50 p-1 rounded-lg border border-emerald-200/60 leading-relaxed font-semibold flex items-start space-x-2">
-                      
-                          <AlertCircle className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" strokeWidth={2} />
-                        
-                        <p className="leading-tight">
-                          <strong>Requisitos de retiro:</strong> Presentar DNI/CE físico y el código de pedido para retirar en tienda.
+                    {/* Store Physical Info Card (Minimalist compact layout) */}
+                    <div className="bg-white border border-gray-200 rounded-xl px-4 py-3 space-y-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-xs sm:text-sm font-semibold text-gray-900 leading-tight">
+                          Tienda Física SUPERLAPTOP — Centro de Lima
                         </p>
+                        <span className="text-[11px] text-gray-500 flex items-center gap-1 shrink-0 leading-tight">
+                          <Clock className="w-3.5 h-3.5 text-gray-400 shrink-0" strokeWidth={2} />
+                          <span>Lun a Sáb: 9:30 AM – 7:30 PM</span>
+                        </span>
                       </div>
+                      <p className="text-xs text-gray-600 leading-snug">
+                        Jr. Velarde 172, Lima (Alt. Wilson y Av. Bolivia, Cercado)
+                      </p>
+                      <p className="text-[11px] text-gray-500 pt-0.5 leading-tight">
+                        Presentar DNI/CE y código de pedido para retirar en tienda.
+                      </p>
                     </div>
 
                     {/* Store Pickup Form Fields */}
@@ -1232,21 +1306,17 @@ export default function Checkout() {
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
                       <div>
                         <label className="block text-xs font-medium text-gray-700 mb-1">Departamento *</label>
-                        <input
+                        <MinimalSelect
                           id="department"
-                          name="department"
-                          type="text"
-                          placeholder="Departamento"
+                          ariaLabel="Departamento"
                           value={shippingAddress.department}
-                          onChange={(e) => {
-                            setShippingAddress({ ...shippingAddress, department: e.target.value });
+                          options={isProvince ? PERU_DEPARTMENTS : HOME_DELIVERY_DEPARTMENTS}
+                          placeholder="Selecciona departamento"
+                          hasError={Boolean(errors.department)}
+                          onChange={(val) => {
+                            setShippingAddress({ ...shippingAddress, department: val });
                             clearError('department');
                           }}
-                          className={`w-full bg-white rounded-xl px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none transition-all duration-150 caret-brand-red ${
-                            errors.department
-                              ? 'border-2 border-brand-red focus:border-brand-red focus:ring-2 focus:ring-brand-red/20'
-                              : 'border border-gray-300 focus:border-brand-red focus:ring-2 focus:ring-brand-red/20'
-                          }`}
                         />
                         {errors.department && (
                           <p className="text-xs text-red-600 font-medium mt-1 flex items-center">
@@ -1377,7 +1447,7 @@ export default function Checkout() {
                 {/* RECEIPT / INVOICE TYPE SELECTOR (BOLETA vs FACTURA) */}
                 <div className="bg-gray-50 p-3 sm:p-3.5 rounded-xl border border-gray-200 space-y-2.5">
                   <h4 className="font-semibold text-gray-900 text-[11px] sm:text-xs flex items-center uppercase tracking-wider text-brand-red">
-                    <FileText className="w-3.5 h-3.5 mr-1.5" /> Selección de Comprobante Electrónico (SUNAT)
+                    <FileText className="w-3.5 h-3.5 mr-1.5" /> Selección de Comprobante Electrónico
                   </h4>
 
                   {/* Top Buttons: Boleta vs Factura */}
@@ -1407,13 +1477,14 @@ export default function Checkout() {
                             : targetDoc.toUpperCase().slice(0, 12)
                         }));
                       }}
-                      className={`py-2 px-3 rounded-xl font-semibold text-xs border text-center transition-all cursor-pointer ${
+                      className={`py-2.5 px-3 rounded-xl font-semibold text-xs border-2 flex items-center gap-2 text-left transition-all cursor-pointer ${
                         invoiceInfo.invoice_type === 'boleta'
-                          ? 'bg-brand-red hover:bg-brand-red-hover text-white border-brand-red shadow-sm'
-                          : 'bg-white text-gray-700 border-gray-300 hover:border-brand-red/60 hover:bg-red-50/40 hover:text-brand-red'
+                          ? 'border-brand-red bg-red-50/20 text-gray-900 shadow-sm ring-1 ring-brand-red/30'
+                          : 'border-gray-200 hover:border-gray-300 bg-white text-gray-700'
                       }`}
                     >
-                      Boleta de Venta
+                      <SelectionRadio selected={invoiceInfo.invoice_type === 'boleta'} />
+                      <span>Boleta de Venta</span>
                     </button>
                     <button
                       type="button"
@@ -1433,28 +1504,39 @@ export default function Checkout() {
                           document_number: documentDrafts.RUC || ''
                         }));
                       }}
-                      className={`py-2 px-3 rounded-xl font-semibold text-xs border text-center transition-all cursor-pointer ${
+                      className={`py-2.5 px-3 rounded-xl font-semibold text-xs border-2 flex items-center gap-2 text-left transition-all cursor-pointer ${
                         invoiceInfo.invoice_type === 'factura'
-                          ? 'bg-brand-red hover:bg-brand-red-hover text-white border-brand-red shadow-sm'
-                          : 'bg-white text-gray-700 border-gray-300 hover:border-brand-red/60 hover:bg-red-50/40 hover:text-brand-red'
+                          ? 'border-brand-red bg-red-50/20 text-gray-900 shadow-sm ring-1 ring-brand-red/30'
+                          : 'border-gray-200 hover:border-gray-300 bg-white text-gray-700'
                       }`}
                     >
-                      Factura Electrónica (RUC)
+                      <SelectionRadio selected={invoiceInfo.invoice_type === 'factura'} />
+                      <span>Factura Electrónica (RUC)</span>
                     </button>
                   </div>
 
                   {/* CASE 1: BOLETA DE VENTA FIELDS */}
                   {invoiceInfo.invoice_type === 'boleta' ? (
-                    <div className="space-y-2.5 pt-0.5">
-                      <div>
-                        <label className="block text-xs font-medium text-gray-700 mb-1">
-                          Tipo de Documento de Identidad *
-                        </label>
-                        <div className="flex gap-2">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              // Preservar el valor actual de CE en su buffer antes de cambiar a DNI
+                    <div className="space-y-1.5 pt-0.5">
+                      <label htmlFor="invoice_document" className="block text-xs font-medium text-gray-700">
+                        {invoiceInfo.document_type === 'DNI'
+                          ? 'Documento de Identidad  *'
+                          : 'Documento de Identidad  *'}
+                      </label>
+
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        <MinimalSelect
+                          ariaLabel="Tipo de Documento de Identidad"
+                          className="sm:w-28 shrink-0"
+                          value={invoiceInfo.document_type}
+                          options={[
+                            { value: 'DNI', label: 'DNI' },
+                            { value: 'CE', label: 'CE' }
+                          ]}
+                          onChange={(nextType) => {
+                            clearError('invoice_document');
+
+                            if (nextType === 'DNI') {
                               if (invoiceInfo.document_type === 'CE' && invoiceInfo.document_number) {
                                 setDocumentDrafts((prev) => ({ ...prev, CE: invoiceInfo.document_number }));
                               }
@@ -1474,19 +1556,7 @@ export default function Checkout() {
                                 document_type: 'DNI',
                                 document_number: targetDNI
                               }));
-                            }}
-                            className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer ${
-                              invoiceInfo.document_type === 'DNI'
-                                ? 'bg-brand-red hover:bg-brand-red-hover text-white border-brand-red shadow-xs'
-                                : 'bg-white text-gray-700 border-gray-300 hover:border-brand-red/60 hover:bg-red-50/40 hover:text-brand-red'
-                            }`}
-                          >
-                            DNI (8 dígitos)
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              // Preservar el valor actual de DNI en su buffer antes de cambiar a CE
+                            } else {
                               if (invoiceInfo.document_type === 'DNI' && invoiceInfo.document_number) {
                                 setDocumentDrafts((prev) => ({ ...prev, DNI: invoiceInfo.document_number }));
                               }
@@ -1506,28 +1576,16 @@ export default function Checkout() {
                                 document_type: 'CE',
                                 document_number: targetCE
                               }));
-                            }}
-                            className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer ${
-                              invoiceInfo.document_type === 'CE'
-                                ? 'bg-brand-red hover:bg-brand-red-hover text-white border-brand-red shadow-xs'
-                                : 'bg-white text-gray-700 border-gray-300 hover:border-brand-red/60 hover:bg-red-50/40 hover:text-brand-red'
-                            }`}
-                          >
-                            Carné de Extranjería (CE)
-                          </button>
-                        </div>
-                      </div>
+                            }
+                          }}
+                        />
 
-                      <div>
-                        <label className="block text-xs font-medium text-gray-700 mb-1">
-                          {invoiceInfo.document_type === 'DNI' ? 'DNI (exactamente 8 dígitos numéricos) *' : 'Carné de Extranjería (8 a 12 caracteres alfanuméricos) *'}
-                        </label>
                         <input
                           id="invoice_document"
                           name="invoice_document"
                           type="text"
                           maxLength={invoiceInfo.document_type === 'DNI' ? 8 : 12}
-                          placeholder={invoiceInfo.document_type === 'DNI' ? 'DNI (8 dígitos)' : 'Carné de Extranjería'}
+                          placeholder={invoiceInfo.document_type === 'DNI' ? 'Ingresa tu DNI (8 dígitos)' : 'Ingresa tu Carné de Extranjería'}
                           value={invoiceInfo.document_number}
                           onChange={(e) => {
                             clearError('invoice_document');
@@ -1560,23 +1618,24 @@ export default function Checkout() {
                               }));
                             }
                           }}
-                          className={`w-full bg-white rounded-xl px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none transition-all duration-150 caret-brand-red ${
+                          className={`flex-1 min-w-0 bg-white rounded-xl px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none transition-all duration-150 caret-brand-red ${
                             errors.invoice_document
                               ? 'border-2 border-brand-red focus:border-brand-red focus:ring-2 focus:ring-brand-red/20'
                               : 'border border-gray-300 focus:border-brand-red focus:ring-2 focus:ring-brand-red/20'
                           }`}
                         />
-                        {errors.invoice_document ? (
-                          <p className="text-xs text-red-600 font-medium mt-1 flex items-center">
-                            <AlertCircle className="w-3.5 h-3.5 mr-1 shrink-0 text-red-600" />
-                            <span>{errors.invoice_document}</span>
-                          </p>
-                        ) : (
-                          <span className="text-[10px] text-gray-400 mt-0.5 block">
-                            Autocompletado desde los datos del paso anterior si ingresaste tu documento.
-                          </span>
-                        )}
                       </div>
+
+                      {errors.invoice_document ? (
+                        <p className="text-xs text-red-600 font-medium mt-1 flex items-center">
+                          <AlertCircle className="w-3.5 h-3.5 mr-1 shrink-0 text-red-600" />
+                          <span>{errors.invoice_document}</span>
+                        </p>
+                      ) : (
+                        <span className="text-[10px] text-gray-400 mt-0.5 block">
+                          Autocompletado desde los datos del paso anterior si ingresaste tu documento.
+                        </span>
+                      )}
                     </div>
                   ) : (
                     /* CASE 2: FACTURA ELECTRÓNICA (RUC) FIELDS */
@@ -1584,7 +1643,7 @@ export default function Checkout() {
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
                         <div>
                           <label className="block text-xs font-medium text-gray-700 mb-1">
-                            Número de RUC (11 dígitos, inicia con 10, 20, 15 o 17) *
+                            Número de RUC (11 dígitos) *
                           </label>
                           <input
                             id="invoice_document"
@@ -1695,39 +1754,39 @@ export default function Checkout() {
                     <button
                       type="button"
                       onClick={() => setPaymentMethod('mercadopago')}
-                      className={`p-3 rounded-xl border-2 text-left flex items-center justify-between transition-all cursor-pointer ${
+                      className={`p-3 rounded-xl border-2 text-left flex items-center gap-2.5 transition-all cursor-pointer ${
                         paymentMethod === 'mercadopago'
-                          ? 'border-brand-red bg-red-50/20 text-brand-red shadow-sm'
-                          : 'border-gray-200 text-gray-700 hover:border-brand-red/50 hover:bg-red-50/20'
+                          ? 'border-brand-red bg-red-50/20 shadow-sm ring-1 ring-brand-red/30'
+                          : 'border-gray-200 hover:border-gray-300 bg-white'
                       }`}
                     >
-                      <div className="flex items-start space-x-2.5">
-                        <CreditCard className="w-4 h-4 sm:w-5 sm:h-5 mt-0.5 text-brand-red shrink-0" />
+                      <SelectionRadio selected={paymentMethod === 'mercadopago'} />
+                      <div className="flex items-start space-x-2.5 min-w-0">
+                        
                         <div>
                           <span className="font-semibold text-xs block text-gray-900 leading-tight">Mercado Pago (Tarjetas, Yape y saldo)</span>
                           <span className="text-[11px] font-medium text-amber-700 block mt-0.5 leading-tight">Recargo de pasarela: 5%</span>
                         </div>
                       </div>
-                      {paymentMethod === 'mercadopago' && <Check className="w-4 h-4 text-brand-red shrink-0 ml-2" />}
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setPaymentMethod('bank_transfer')}
-                      className={`p-3 rounded-xl border-2 text-left flex items-center justify-between transition-all cursor-pointer ${
+                      className={`p-3 rounded-xl border-2 text-left flex items-center gap-2.5 transition-all cursor-pointer ${
                         paymentMethod === 'bank_transfer'
-                          ? 'border-brand-red bg-red-50/20 text-brand-red shadow-sm'
-                          : 'border-gray-200 text-gray-700 hover:border-brand-red/50 hover:bg-red-50/20'
+                          ? 'border-brand-red bg-red-50/20 shadow-sm ring-1 ring-brand-red/30'
+                          : 'border-gray-200 hover:border-gray-300 bg-white'
                       }`}
                     >
-                      <div className="flex items-start space-x-2.5">
-                        <Building2 className="w-4 h-4 sm:w-5 sm:h-5 mt-0.5 text-emerald-600 shrink-0" />
+                      <SelectionRadio selected={paymentMethod === 'bank_transfer'} />
+                      <div className="flex items-start space-x-2.5 min-w-0">
+                        
                         <div>
                           <span className="font-semibold text-xs block text-gray-900 leading-tight">Transferencia Bancaria</span>
                           <span className="text-[11px] font-medium text-emerald-600 block mt-0.5 leading-tight">Sin recargo adicional (0%)</span>
                         </div>
                       </div>
-                      {paymentMethod === 'bank_transfer' && <Check className="w-4 h-4 text-brand-red shrink-0 ml-2" />}
                     </button>
                   </div>
                 </div>
