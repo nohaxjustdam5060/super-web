@@ -15,7 +15,7 @@ exports.getShippingMethods = async (req, res, next) => {
       // Auto-seed default Peruvian shipping methods
       await ShippingMethod.bulkCreate([
         {
-          name: 'Envío Express (Lima y Trujillo)',
+          name: 'Envío a domicilio',
           code: 'express',
           description: 'Entrega rápida a domicilio en 24-48h',
           cost: 15.00,

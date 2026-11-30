@@ -72,7 +72,7 @@ const DEFAULT_SHIPPING_METHODS = [
   },
   {
     id: '6f09f09b-ec37-494f-8d81-011b7d203cd0',
-    name: 'Envío Express (Lima y Trujillo)',
+    name: 'Envío a domicilio',
     code: 'express',
     description: 'Entrega rápida a domicilio en 24-48h',
     cost: 15.00,

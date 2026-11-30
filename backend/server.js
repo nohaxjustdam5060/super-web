@@ -1,5 +1,6 @@
 const app = require('./src/app');
 const sequelize = require('./src/config/database');
+const { ShippingMethod } = require('./src/models');
 const logger = require('./src/config/logger');
 const orderExpirationService = require('./src/services/orderExpirationService');
 const cartReminderService = require('./src/services/cartReminderService');
@@ -13,6 +14,19 @@ async function startServer() {
     // Authenticate database connection
     await sequelize.authenticate();
     logger.info('Database connection established successfully.');
+
+    // One-time idempotent update for express shipping method name in production
+    try {
+      const [updatedCount] = await ShippingMethod.update(
+        { name: 'Envío a domicilio' },
+        { where: { code: 'express', name: 'Envío Express (Lima y Trujillo)' } }
+      );
+      if (updatedCount > 0) {
+        logger.info('ShippingMethod "express" renamed to "Envío a domicilio".');
+      }
+    } catch (shippingErr) {
+      logger.error('Error updating ShippingMethod name on startup:', shippingErr);
+    }
   } catch (error) {
     logger.error('Unable to connect to the database, starting in fallback mode:', error);
   }
