@@ -11,6 +11,7 @@ import ProductImage from '../components/ProductImage';
 import ProductDetailSkeleton from '../components/ProductDetailSkeleton';
 import axiosClient from '../api/axiosClient';
 import { generateWhatsAppOrderUrl } from '../utils/whatsappMessage';
+import { trackWhatsAppClick } from '../utils/analytics';
 
 export default function ProductDetail() {
   const { slug } = useParams();
@@ -621,6 +622,11 @@ export default function ProductDetail() {
               }])}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackWhatsAppClick({
+                source: 'product_detail',
+                product: { ...product, quantity },
+                value: isPriceValid ? Number(product.offer_price || product.price) * quantity : 0
+              })}
               className="w-full bg-white border-2 border-[#25D366] text-[#1ea851] hover:bg-[#25D366]/10 font-semibold py-2.5 sm:py-3.5 px-3 sm:px-6 rounded-md flex items-center justify-center space-x-2 transition-all active:scale-95 text-[11px] sm:text-xs md:text-sm text-center leading-tight whitespace-normal break-words min-h-[44px] cursor-pointer"
             >
               <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />

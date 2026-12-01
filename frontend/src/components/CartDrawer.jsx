@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { X, Trash2, Plus, Minus, ShoppingCart, ArrowRight, MessageSquare, AlertCircle } from 'lucide-react';
 import { useCartStore } from '../store/useCartStore';
 import { generateWhatsAppOrderUrl } from '../utils/whatsappMessage';
+import { trackWhatsAppClick } from '../utils/analytics';
 import ProductImage from './ProductImage';
 
 const CartDrawer = memo(function CartDrawer() {
@@ -202,7 +203,14 @@ const CartDrawer = memo(function CartDrawer() {
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={closeCart}
+                  onClick={() => {
+                    trackWhatsAppClick({
+                      source: 'cart_drawer',
+                      items,
+                      value: subtotal
+                    });
+                    closeCart();
+                  }}
                   className="w-full bg-[#25D366] hover:bg-[#20ba5a] text-white font-medium py-3 px-4 rounded-xl flex items-center justify-center space-x-2 shadow transition-transform active:scale-95 text-sm"
                 >
                   <MessageSquare className="w-4 h-4" />

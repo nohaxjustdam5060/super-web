@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { User, Package, LogOut, KeyRound, Lock, CheckCircle2, AlertCircle, ShoppingCart, Truck, CreditCard, MessageSquare } from 'lucide-react';
 import { useAuthStore } from '../store/useAuthStore';
 import { WHATSAPP_NUMBER, STORE_NAME } from '../utils/whatsappMessage';
+import { trackWhatsAppVoucher } from '../utils/analytics';
 import axiosClient from '../api/axiosClient';
 
 export default function Profile() {
@@ -328,6 +329,11 @@ export default function Profile() {
                           href={whatsappUrl}
                           target="_blank"
                           rel="noopener noreferrer"
+                          onClick={() => trackWhatsAppVoucher({
+                            source: 'profile_order',
+                            orderNumber: ord.order_number,
+                            value: ord.total
+                          })}
                           className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-sm transition-all active:scale-95 self-start sm:self-auto cursor-pointer"
                         >
                           <MessageSquare className="w-3.5 h-3.5 flex-shrink-0" />

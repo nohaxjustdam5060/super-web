@@ -3,6 +3,7 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import { CheckCircle2, ShoppingCart, Clock, AlertTriangle, Loader2, ArrowRight } from 'lucide-react';
 import { useCartStore } from '../store/useCartStore';
 import axiosClient from '../api/axiosClient';
+import { trackPurchase } from '../utils/analytics';
 
 export default function CheckoutSuccess() {
   const [searchParams] = useSearchParams();
@@ -32,6 +33,11 @@ export default function CheckoutSuccess() {
           // Clear cart only if order is verified as paid or in review
           if (fetchedOrder.status === 'paid' || fetchedOrder.status === 'payment_review' || collectionStatus === 'approved') {
             clearCart();
+          }
+
+          // Fire Google Ads / GTM purchase event ONLY on confirmed paid/approved orders (deduped via localStorage)
+          if (fetchedOrder.status === 'paid' || collectionStatus === 'approved') {
+            trackPurchase(fetchedOrder);
           }
         }
       })

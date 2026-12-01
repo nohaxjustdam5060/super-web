@@ -1,5 +1,6 @@
 import React from 'react';
 import { WHATSAPP_NUMBER, STORE_NAME } from '../utils/whatsappMessage';
+import { trackWhatsAppClick } from '../utils/analytics';
 
 export default function WhatsAppButton() {
   const defaultMessage = `Hola, tengo una consulta sobre un producto en ${STORE_NAME}`;
@@ -10,6 +11,7 @@ export default function WhatsAppButton() {
       href={whatsappUrl}
       target="_blank"
       rel="noopener noreferrer"
+      onClick={() => trackWhatsAppClick({ source: 'floating_button' })}
       aria-label="Contactar por WhatsApp"
       className="fixed bottom-6 right-6 z-40 group flex items-center justify-center"
     >

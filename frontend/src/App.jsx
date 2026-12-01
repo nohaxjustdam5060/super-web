@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { trackPageView } from './utils/analytics';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
@@ -36,8 +37,14 @@ function ProtectedAdminRoute({ children }) {
 }
 
 export default function App() {
+  const location = useLocation();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const refreshCartQuietly = useCartStore((state) => state.refreshCartQuietly);
+
+  // Track virtual pageviews on SPA navigation for GTM / Google Ads
+  useEffect(() => {
+    trackPageView(`${location.pathname}${location.search}`, document.title);
+  }, [location.pathname, location.search]);
 
   // Quietly validate cart stock and prices against DB on initial app load if logged in
   useEffect(() => {

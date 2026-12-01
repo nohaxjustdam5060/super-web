@@ -6,6 +6,7 @@ import { useAuthStore } from '../store/useAuthStore';
 import CheckoutButton from '../components/CheckoutButton';
 import PaymentBadges from '../components/PaymentBadges';
 import { WHATSAPP_NUMBER, STORE_NAME } from '../utils/whatsappMessage';
+import { trackBankTransferOrder, trackWhatsAppVoucher } from '../utils/analytics';
 import axiosClient from '../api/axiosClient';
 
 // Helper: Anti-fraud filter for fake or obvious sequential documents
@@ -700,6 +701,7 @@ export default function Checkout() {
         setCreatedOrder(res.data.order);
         setIsBankTransferConfirmed(true);
         clearCart();
+        trackBankTransferOrder(res.data.order);
       }
     } catch (err) {
       console.error('[BankTransferError]:', err);
@@ -928,6 +930,11 @@ export default function Checkout() {
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackWhatsAppVoucher({
+                source: 'checkout_transfer',
+                orderNumber: createdOrder?.order_number,
+                value: createdOrder?.total || total
+              })}
               className="bg-[#25D366] hover:bg-[#20ba5a] text-white font-semibold py-3.5 px-6 rounded-xl flex items-center justify-center space-x-2 shadow-lg transition-transform active:scale-95 text-sm w-full sm:w-auto cursor-pointer"
             >
               <MessageSquare className="w-4 h-4" />

@@ -11,6 +11,7 @@ import {
 import { useCartStore } from '../store/useCartStore';
 import { useAuthStore } from '../store/useAuthStore';
 import { WHATSAPP_NUMBER, STORE_NAME, STORE_PHONE_DISPLAY } from '../utils/whatsappMessage';
+import { trackWhatsAppClick } from '../utils/analytics';
 import axiosClient from '../api/axiosClient';
 import ProductImage from './ProductImage';
 import SearchAutocomplete from './SearchAutocomplete';
@@ -402,6 +403,7 @@ export default function Navbar() {
               href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hola, tengo una consulta sobre un producto en ${STORE_NAME}`)}`}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackWhatsAppClick({ source: 'navbar_header' })}
               className="cursor-pointer transition-colors hover:text-brand-red flex items-center whitespace-nowrap"
             >
               <Phone className="w-3.5 h-3.5 mr-1.5 text-brand-red flex-shrink-0" />
