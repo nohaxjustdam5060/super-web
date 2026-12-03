@@ -1,3 +1,4 @@
+const { DataTypes } = require('sequelize');
 const app = require('./src/app');
 const sequelize = require('./src/config/database');
 const { ShippingMethod } = require('./src/models');
@@ -26,6 +27,26 @@ async function startServer() {
       }
     } catch (shippingErr) {
       logger.error('Error updating ShippingMethod name on startup:', shippingErr);
+    }
+
+    // Idempotent startup migration: ensure addresses table has Peruvian checkout columns
+    try {
+      const queryInterface = sequelize.getQueryInterface();
+      const tableDesc = await queryInterface.describeTable('addresses');
+      const columnsToEnsure = [
+        { name: 'recipient_document', def: { type: DataTypes.STRING(20), allowNull: true } },
+        { name: 'province', def: { type: DataTypes.STRING(100), allowNull: true } },
+        { name: 'reference', def: { type: DataTypes.STRING(255), allowNull: true } }
+      ];
+
+      for (const col of columnsToEnsure) {
+        if (!tableDesc[col.name]) {
+          await queryInterface.addColumn('addresses', col.name, col.def);
+          logger.info(`Added column "${col.name}" to addresses table.`);
+        }
+      }
+    } catch (addrMigrationErr) {
+      logger.error('Error ensuring columns on addresses table:', addrMigrationErr);
     }
   } catch (error) {
     logger.error('Unable to connect to the database, starting in fallback mode:', error);

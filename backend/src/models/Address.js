@@ -23,6 +23,10 @@ const Address = sequelize.define('Address', {
     type: DataTypes.STRING(30),
     allowNull: false
   },
+  recipient_document: {
+    type: DataTypes.STRING(20),
+    allowNull: true
+  },
   address_line1: {
     type: DataTypes.STRING(255),
     allowNull: false
@@ -31,9 +35,17 @@ const Address = sequelize.define('Address', {
     type: DataTypes.STRING(255),
     allowNull: true
   },
+  reference: {
+    type: DataTypes.STRING(255),
+    allowNull: true
+  },
   city: {
     type: DataTypes.STRING(100),
     allowNull: false
+  },
+  province: {
+    type: DataTypes.STRING(100),
+    allowNull: true
   },
   state: {
     type: DataTypes.STRING(100),

@@ -50,11 +50,11 @@ export default function Footer() {
       <div className="max-w-[1440px] mx-auto px-4 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
         {/* Col 1: Brand Info */}
         <div>
-          <Link to="/" className="inline-block mb-4 group" title="SUPERLAPTOP">
+          <Link to="/" className="inline-block mb-4" title="SUPERLAPTOP">
             <img
-              src="/images/logov2.jpg"
+              src="/images/logov3.png"
               alt="SuperLaptop"
-              className="h-10 md:h-12 w-auto object-contain group-hover:scale-105 transition-transform"
+              className="h-10 md:h-12 w-auto object-contain"
             />
           </Link>
           <p className="text-sm text-gray-400 leading-relaxed mb-4">

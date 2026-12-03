@@ -309,11 +309,11 @@ export default function Navbar() {
     return (
       <header className="sticky top-0 z-50 bg-brand-dark border-b border-white/10 shadow-sm">
         <div className="max-w-[1440px] mx-auto px-3 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-4 min-h-[60px] md:min-h-[72px]">
-          <Link to="/" className="flex items-center justify-start group shrink-0" title="Ir al Inicio - SUPERLAPTOP">
+          <Link to="/" className="flex items-center justify-start shrink-0" title="Ir al Inicio - SUPERLAPTOP">
             <img
-              src="/images/logov2.jpg"
+              src="/images/logov3.png"
               alt="SuperLaptop"
-              className="h-9 sm:h-10 md:h-12 lg:h-14 w-auto max-w-[220px] sm:max-w-[260px] md:max-w-[300px] object-contain object-left group-hover:scale-105 transition-transform"
+              className="h-9 sm:h-10 md:h-12 lg:h-14 w-auto max-w-[220px] sm:max-w-[260px] md:max-w-[300px] object-contain object-left"
             />
           </Link>
 
@@ -435,11 +435,11 @@ export default function Navbar() {
 
         {/* Brand Logo (Minimum gap guaranteed via overflow-hidden & max-w-full; Centered on Mobile < md, Left-aligned on Desktop md+) */}
         <div className="flex flex-1 md:flex-initial items-center justify-center md:justify-start min-w-0 overflow-hidden">
-          <Link to="/" className="flex items-center justify-center md:justify-start group max-w-full min-w-0" title="SUPERLAPTOP">
+          <Link to="/" className="flex items-center justify-center md:justify-start max-w-full min-w-0" title="SUPERLAPTOP">
             <img
-              src="/images/logov2.jpg"
+              src="/images/logov3.png"
               alt="SuperLaptop"
-              className="h-9 sm:h-10 md:h-12 lg:h-14 lg:w-[300px] w-auto max-w-full md:max-w-[300px] object-contain md:object-left group-hover:scale-105 transition-transform"
+              className="h-9 sm:h-10 md:h-12 lg:h-14 w-auto max-w-full md:max-w-[300px] object-contain md:object-left"
             />
           </Link>
         </div>
