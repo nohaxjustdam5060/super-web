@@ -159,6 +159,7 @@ const CATEGORY_IMAGE_MAP = {
   'audífonos': '/images/audifonos.png',
   'impresoras': '/images/impresora.png',
   'impresoras & multifuncionales': '/images/impresora.png',
+  'celulares': '/images/subcat-celulares.jpg',
   'tablets': '/images/tablet.png'
 };
 
