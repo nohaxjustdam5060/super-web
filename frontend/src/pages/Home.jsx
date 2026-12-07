@@ -172,7 +172,7 @@ export default function Home() {
           {/* Promo Banner 1: Tablets & Móviles */}
           <Link
             to="/catalog?category_id=moviles-y-wearables"
-            className="relative rounded-md overflow-hidden shadow-xl hover:shadow-2xl min-h-[340px] sm:min-h-[380px] group border border-slate-800/90 hover:border-slate-700/80 flex flex-col justify-end p-8 text-white transition-all duration-300 ease-out cursor-pointer block isolate transform-gpu bg-white"
+            className="relative rounded-md overflow-hidden shadow-xl hover:shadow-2xl min-h-[340px] sm:min-h-[380px] group border hover:border-slate-700/80 flex flex-col justify-end p-8 text-white transition-all duration-300 ease-out cursor-pointer block isolate transform-gpu bg-white"
           >
             {/* Background Image */}
             <img
@@ -181,7 +181,7 @@ export default function Home() {
               className="absolute inset-0 w-full h-full object-contain p-4 sm:p-6 pb-14 sm:pb-16 group-hover:scale-105 transition-transform duration-500 ease-out z-0 transform-gpu will-change-transform"
             />
             {/* Gradient Overlay (Reduced opacity for better product visibility) */}
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent z-10 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-300/85 via-slate-300/20 to-transparent z-10 pointer-events-none" />
             {/* Red Accent Bar */}
             <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-brand-red via-brand-red-accent to-transparent z-10" />
 
@@ -190,21 +190,18 @@ export default function Home() {
               <span className="inline-block text-[11px] font-semibold text-brand-red-accent uppercase tracking-widest bg-brand-red/20 border border-brand-red/30 px-3 py-1 rounded-md">
                 LO MÁS NUEVO EN
               </span>
-              <h3 className="text-3xl sm:text-4xl font-semibold tracking-tight leading-none font-heading text-white group-hover:text-brand-red-accent transition-colors duration-200">
+              <h3 className="text-3xl sm:text-4xl font-semibold tracking-tight leading-none font-heading text-gray-400 group-hover:text-brand-red-accent transition-colors duration-200">
                 Tablets & Móviles
               </h3>
 
-              <div className="pt-2 flex items-center text-xs font-semibold uppercase tracking-wider text-white group-hover:text-brand-red transition-colors duration-200 space-x-1.5">
-                <span>VER TODO</span>
-                <ChevronRight className="w-4 h-4 transform group-hover:translate-x-1.5 transition-transform duration-300 ease-out" />
-              </div>
+              
             </div>
           </Link>
 
           {/* Promo Banner 2: Workstations & All in One */}
           <Link
             to="/catalog?category_id=computadoras-y-componentes"
-            className="relative rounded-md overflow-hidden shadow-xl hover:shadow-2xl min-h-[340px] sm:min-h-[380px] group border border-slate-800/90 hover:border-slate-700/80 flex flex-col justify-end p-8 text-white transition-all duration-300 ease-out cursor-pointer block isolate transform-gpu bg-white"
+            className="relative rounded-md overflow-hidden shadow-xl hover:shadow-2xl min-h-[340px] sm:min-h-[380px] group border hover:border-slate-700/80 flex flex-col justify-end p-8 text-white transition-all duration-300 ease-out cursor-pointer block isolate transform-gpu bg-white"
           >
             {/* Background Image */}
             <img
@@ -213,22 +210,19 @@ export default function Home() {
               className="absolute inset-0 w-full h-full object-contain p-4 sm:p-6 pb-14 sm:pb-16 group-hover:scale-105 transition-transform duration-500 ease-out z-0 transform-gpu will-change-transform"
             />
             {/* Gradient Overlay (Reduced opacity for better product visibility) */}
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent z-10 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-300/85 via-slate-300/20 to-transparent z-10 pointer-events-none" />
             {/* Red to Magenta Accent Bar */}
-            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-brand-red via-fuchsia-500 to-transparent z-10" />
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-brand-red via-purple-400 to-transparent z-10" />
 
             {/* Content */}
             <div className="space-y-3 max-w-md z-20">
-              <span className="inline-block text-[11px] font-semibold text-fuchsia-300 uppercase tracking-widest bg-gradient-to-r from-brand-red/25 to-fuchsia-500/25 border border-fuchsia-400/35 px-3 py-1 rounded-md">
+              <span className="inline-block text-[11px] font-semibold text-brand-red-accent uppercase tracking-widest bg-gradient-to-r from-brand-red/25 to-fuchsia-500/25 border border-fuchsia-400/35 px-3 py-1 rounded-md">
                 EQUIPAMIENTO PROFESIONAL
               </span>
-              <h3 className="text-3xl sm:text-4xl font-semibold tracking-tight leading-none font-heading text-white group-hover:text-fuchsia-300 transition-colors duration-200">
+              <h3 className="text-3xl sm:text-4xl font-semibold tracking-tight leading-none font-heading text-gray-400 group-hover:text-purple-400 transition-colors duration-200">
                 Workstations & All in One
               </h3>
-              <div className="pt-2 flex items-center text-xs font-semibold uppercase tracking-wider text-white group-hover:text-fuchsia-400 transition-colors duration-200 space-x-1.5">
-                <span>VER TODO</span>
-                <ChevronRight className="w-4 h-4 transform group-hover:translate-x-1.5 transition-transform duration-300 ease-out" />
-              </div>
+              
             </div>
           </Link>
         </div>

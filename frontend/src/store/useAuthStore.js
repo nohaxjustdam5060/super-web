@@ -66,5 +66,29 @@ export const useAuthStore = create((set, get) => ({
 
     // Clean up local browser cart on logout to ensure user privacy and fresh visitor state
     useCartStore.getState().clearCart();
+  },
+
+  setUser: (user) => {
+    if (user) {
+      localStorage.setItem('super_user', JSON.stringify(user));
+    } else {
+      localStorage.removeItem('super_user');
+    }
+    set({ user });
+  },
+
+  refreshProfile: async () => {
+    if (!get().isAuthenticated) return null;
+    try {
+      const response = await axiosClient.get('/auth/profile');
+      if (response.data.success && response.data.user) {
+        localStorage.setItem('super_user', JSON.stringify(response.data.user));
+        set({ user: response.data.user });
+        return response.data.user;
+      }
+    } catch (error) {
+      console.error('[useAuthStore] Error refreshing profile:', error);
+    }
+    return null;
   }
 }));

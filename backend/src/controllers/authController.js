@@ -109,7 +109,11 @@ exports.refreshToken = async (req, res, next) => {
 exports.getProfile = async (req, res, next) => {
   try {
     const user = await User.findByPk(req.user.id, {
-      include: [{ model: Address, as: 'addresses' }]
+      include: [{ model: Address, as: 'addresses' }],
+      order: [
+        [{ model: Address, as: 'addresses' }, 'is_default', 'DESC'],
+        [{ model: Address, as: 'addresses' }, 'createdAt', 'DESC']
+      ]
     });
 
     return res.json({
@@ -121,30 +125,207 @@ exports.getProfile = async (req, res, next) => {
   }
 };
 
+exports.updateProfile = async (req, res, next) => {
+  try {
+    const { name, phone } = req.body;
+    if (!name || !String(name).trim()) {
+      return res.status(400).json({ success: false, message: 'El nombre completo es obligatorio.' });
+    }
+
+    const user = await User.findByPk(req.user.id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'Usuario no encontrado.' });
+    }
+
+    await user.update({
+      name: String(name).trim(),
+      phone: phone ? String(phone).trim() : null
+    });
+
+    const updatedUser = await User.findByPk(req.user.id, {
+      include: [{ model: Address, as: 'addresses' }],
+      order: [
+        [{ model: Address, as: 'addresses' }, 'is_default', 'DESC'],
+        [{ model: Address, as: 'addresses' }, 'createdAt', 'DESC']
+      ]
+    });
+
+    return res.json({
+      success: true,
+      message: 'Datos de la cuenta actualizados correctamente.',
+      user: updatedUser
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 exports.addAddress = async (req, res, next) => {
   try {
-    const { title, recipient_name, phone, address_line1, address_line2, city, state, postal_code, is_default } = req.body;
+    const {
+      title,
+      recipient_name,
+      phone,
+      recipient_document,
+      address_line1,
+      address_line2,
+      reference,
+      city,
+      province,
+      state,
+      postal_code,
+      is_default
+    } = req.body;
 
-    if (is_default) {
+    if (!recipient_name?.trim() || !phone?.trim() || !address_line1?.trim() || !city?.trim() || !state?.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Completa los campos obligatorios: destinatario, teléfono, dirección, departamento y distrito.'
+      });
+    }
+
+    const existingCount = await Address.count({ where: { user_id: req.user.id } });
+    const shouldBeDefault = existingCount === 0 ? true : Boolean(is_default);
+
+    if (shouldBeDefault) {
       await Address.update({ is_default: false }, { where: { user_id: req.user.id } });
     }
 
     const address = await Address.create({
       user_id: req.user.id,
-      title,
-      recipient_name,
-      phone,
-      address_line1,
-      address_line2,
-      city,
-      state,
-      postal_code,
-      is_default: !!is_default
+      title: title?.trim() || 'Casa',
+      recipient_name: recipient_name.trim(),
+      phone: phone.trim(),
+      recipient_document: recipient_document?.trim() || null,
+      address_line1: address_line1.trim(),
+      address_line2: address_line2?.trim() || null,
+      reference: reference?.trim() || null,
+      city: city.trim(),
+      province: province?.trim() || null,
+      state: state.trim(),
+      postal_code: postal_code?.trim() || '15001',
+      is_default: shouldBeDefault
     });
 
     return res.status(201).json({
       success: true,
       message: 'Dirección agregada correctamente',
+      address
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+exports.updateAddress = async (req, res, next) => {
+  try {
+    const address = await Address.findOne({
+      where: { id: req.params.id, user_id: req.user.id }
+    });
+
+    if (!address) {
+      return res.status(404).json({ success: false, message: 'Dirección no encontrada.' });
+    }
+
+    const {
+      title,
+      recipient_name,
+      phone,
+      recipient_document,
+      address_line1,
+      address_line2,
+      reference,
+      city,
+      province,
+      state,
+      postal_code,
+      is_default
+    } = req.body;
+
+    if (!recipient_name?.trim() || !phone?.trim() || !address_line1?.trim() || !city?.trim() || !state?.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Completa los campos obligatorios: destinatario, teléfono, dirección, departamento y distrito.'
+      });
+    }
+
+    if (is_default) {
+      await Address.update({ is_default: false }, { where: { user_id: req.user.id } });
+    }
+
+    await address.update({
+      title: title?.trim() || address.title || 'Casa',
+      recipient_name: recipient_name.trim(),
+      phone: phone.trim(),
+      recipient_document: recipient_document?.trim() || null,
+      address_line1: address_line1.trim(),
+      address_line2: address_line2?.trim() || null,
+      reference: reference?.trim() || null,
+      city: city.trim(),
+      province: province?.trim() || null,
+      state: state.trim(),
+      postal_code: postal_code?.trim() || address.postal_code || '15001',
+      is_default: is_default !== undefined ? Boolean(is_default) : address.is_default
+    });
+
+    return res.json({
+      success: true,
+      message: 'Dirección actualizada correctamente',
+      address
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+exports.deleteAddress = async (req, res, next) => {
+  try {
+    const address = await Address.findOne({
+      where: { id: req.params.id, user_id: req.user.id }
+    });
+
+    if (!address) {
+      return res.status(404).json({ success: false, message: 'Dirección no encontrada.' });
+    }
+
+    const wasDefault = address.is_default;
+    await address.destroy();
+
+    if (wasDefault) {
+      const nextAddress = await Address.findOne({
+        where: { user_id: req.user.id },
+        order: [['createdAt', 'DESC']]
+      });
+      if (nextAddress) {
+        await nextAddress.update({ is_default: true });
+      }
+    }
+
+    return res.json({
+      success: true,
+      message: 'Dirección eliminada correctamente'
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+exports.setDefaultAddress = async (req, res, next) => {
+  try {
+    const address = await Address.findOne({
+      where: { id: req.params.id, user_id: req.user.id }
+    });
+
+    if (!address) {
+      return res.status(404).json({ success: false, message: 'Dirección no encontrada.' });
+    }
+
+    await Address.update({ is_default: false }, { where: { user_id: req.user.id } });
+    await address.update({ is_default: true });
+
+    return res.json({
+      success: true,
+      message: 'Dirección principal actualizada correctamente',
       address
     });
   } catch (error) {

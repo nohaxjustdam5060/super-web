@@ -119,19 +119,54 @@ function DynamicIcon({ item, name, className = "w-4 h-4" }) {
   return <IconComponent className={className} />;
 }
 
-// Representative category images located in /public/images/
+// Representative category & subcategory images located in /public/images/
 const CATEGORY_IMAGE_MAP = {
+  // Parent categories
   'laptops': '/images/compressed-laptop-gaming.webp',
   'computadoras-y-componentes': '/images/compressed-pc-gaming.webp',
   'perifericos-y-accesorios': '/images/audifonos.png',
   'oficina-y-software': '/images/impresora.png',
-  'moviles-y-wearables': '/images/tablet.png'
+  'moviles-y-wearables': '/images/tablet.png',
+
+  // Subcategories - Laptops
+  'convertibles': '/images/subcat-convertibles.jpg',
+  '2 en 1 / convertibles': '/images/subcat-convertibles.jpg',
+  'laptops-consumo': '/images/categoria-laptops-consumo.jpg',
+  'laptops de consumo': '/images/categoria-laptops-consumo.jpg',
+  'laptops-empresariales': '/images/categoria-laptops-empresariales.jpg',
+  'laptops empresariales': '/images/categoria-laptops-empresariales.jpg',
+  'laptops-gaming': '/images/subcat-laptops-gaming.jpg',
+  'laptops gaming': '/images/subcat-laptops-gaming.jpg',
+  'thinbooks': '/images/subcat-thinkbooks.jpg',
+  'thinbooks & ultrabooks': '/images/subcat-thinkbooks.jpg',
+  'laptops-ia': '/images/subcat-laptops-ia.jpg',
+  'laptops para ia': '/images/subcat-laptops-ia.jpg',
+
+  // Subcategories - Computadoras y Componentes
+  'all-in-one': '/images/subcat-all-in-one.jpg',
+  'all in one': '/images/subcat-all-in-one.jpg',
+  'mini-pcs': '/images/subcat-mini-pcs.jpg',
+  'mini pcs': '/images/subcat-mini-pcs.jpg',
+  'pcs-escritorio': '/images/subcat-pcs-escritorio.webp',
+  'pcs de escritorio': '/images/subcat-pcs-escritorio.webp',
+  'monitores': '/images/subcat-monitores.webp',
+  'memorias-ram': '/images/subcat-memorias-ram.webp',
+  'memorias ram': '/images/subcat-memorias-ram.webp',
+  'almacenamiento': '/images/subcat-almacenamiento.webp',
+
+  // Subcategories - Periféricos, Móviles y Oficina
+  'audifonos': '/images/audifonos.png',
+  'audífonos': '/images/audifonos.png',
+  'impresoras': '/images/impresora.png',
+  'impresoras & multifuncionales': '/images/impresora.png',
+  'tablets': '/images/tablet.png'
 };
 
 function getCategoryImage(category) {
   if (!category) return null;
   const slugKey = (category.slug || '').toLowerCase();
-  return CATEGORY_IMAGE_MAP[slugKey] || null;
+  const nameKey = (category.name || '').toLowerCase();
+  return CATEGORY_IMAGE_MAP[slugKey] || CATEGORY_IMAGE_MAP[nameKey] || null;
 }
 
 export default function Navbar() {
@@ -254,9 +289,9 @@ export default function Navbar() {
 
   const totalCartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
 
-  // Fetch dynamic categories tree from backend DB
+  // Fetch dynamic categories tree from backend DB (only categories/subcategories with active products)
   useEffect(() => {
-    axiosClient.get('/products/categories')
+    axiosClient.get('/products/categories?only_with_products=true')
       .then((res) => {
         if (res.data.success) {
           setCategories(res.data.categories || []);
@@ -576,21 +611,30 @@ export default function Navbar() {
                       >
                         Ver todo en {parentCat.name} →
                       </button>
-                      {parentCat.subcategories.map((sub) => (
-                        <button
-                          key={sub.id}
-                          onClick={() => handleSubcategoryClick(sub.slug)}
-                          className="w-full text-left text-xs font-semibold text-slate-300 py-2.5 px-3 hover:bg-slate-800/90 rounded-lg flex items-center justify-between transition-colors group"
-                        >
-                          <span className="flex items-center gap-2.5 min-w-0">
-                            <span className="p-1.5 rounded-md bg-slate-800 text-slate-400 group-hover:text-brand-red-accent group-hover:bg-slate-700 transition-colors shrink-0">
-                              <DynamicIcon item={sub} className="w-3.5 h-3.5" />
+                      {parentCat.subcategories.map((sub) => {
+                        const subImg = getCategoryImage(sub);
+                        return (
+                          <button
+                            key={sub.id}
+                            onClick={() => handleSubcategoryClick(sub.slug)}
+                            className="w-full text-left text-xs font-semibold text-slate-300 py-2.5 px-3 hover:bg-slate-800/90 rounded-lg flex items-center justify-between transition-colors group"
+                          >
+                            <span className="flex items-center gap-2.5 min-w-0">
+                              {subImg ? (
+                                <span className="w-7 h-7 rounded-md bg-white p-0.5 flex items-center justify-center shrink-0 overflow-hidden">
+                                  <img src={subImg} alt={sub.name} className="w-full h-full object-contain" />
+                                </span>
+                              ) : (
+                                <span className="p-1.5 rounded-md bg-slate-800 text-slate-400 group-hover:text-brand-red-accent group-hover:bg-slate-700 transition-colors shrink-0">
+                                  <DynamicIcon item={sub} className="w-3.5 h-3.5" />
+                                </span>
+                              )}
+                              <span className="truncate">{sub.name}</span>
                             </span>
-                            <span className="truncate">{sub.name}</span>
-                          </span>
-                          <ChevronRight className="w-3.5 h-3.5 text-slate-600 group-hover:text-slate-300 shrink-0 ml-2" />
-                        </button>
-                      ))}
+                            <ChevronRight className="w-3.5 h-3.5 text-slate-600 group-hover:text-slate-300 shrink-0 ml-2" />
+                          </button>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -677,72 +721,34 @@ export default function Navbar() {
           {currentCategory && currentCategory.subcategories && currentCategory.subcategories.length > 0 && (
             <div
               ref={menuContentRef}
-              className={`max-w-[1440px] mx-auto px-6 py-4 sm:py-5 grid grid-cols-1 lg:grid-cols-4 gap-6 ${
-                currentCategory.subcategories.length <= 3 ? 'items-center' : 'items-start'
-              }`}
+              className="max-w-[1440px] mx-auto px-4 py-4 sm:py-5"
             >
-              {/* Left Parent Category Showcase (Unified Dark Background with Clean Divider) */}
-              <div className="flex flex-col items-center lg:items-start justify-between gap-3 p-1 lg:pr-6 lg:border-r lg:border-white/10 group/left h-fit w-full">
-                {/* Category Featured Image */}
-                {getCategoryImage(currentCategory) && (
-                  <div className="w-28 h-28 sm:w-32 sm:h-32 md:w-36 md:h-36 flex items-center justify-center flex-shrink-0 mx-auto lg:mx-0 relative overflow-hidden">
-                    <img
-                      key={currentCategory.slug}
-                      src={getCategoryImage(currentCategory)}
-                      alt={currentCategory.name}
-                      className="max-h-full max-w-full object-contain drop-shadow-sm group-hover/left:scale-105 transition-transform duration-300 select-none animate-menu-image"
-                      loading="eager"
-                    />
-                  </div>
-                )}
-
-                <div
-                  key={`desc-${currentCategory.slug}`}
-                  className="space-y-1.5 text-center lg:text-left w-full animate-menu-content"
-                >
-                  <div className="flex items-center justify-center lg:justify-start space-x-1.5">
-                    <span className="p-1 bg-brand-red/20 text-brand-red-accent rounded-md">
-                      <DynamicIcon item={currentCategory} className="w-3.5 h-3.5" />
-                    </span>
-                    <span className="text-[10px] font-black uppercase tracking-wider text-brand-red-accent">
-                      Categoría Principal
-                    </span>
-                  </div>
-
-                  <h3 className="text-lg font-bold text-white leading-tight">
-                    {currentCategory.name}
-                  </h3>
-
-                  <Link
-                    to={`/catalog?category_id=${currentCategory.slug}`}
-                    onClick={() => setActiveParentSlug(null)}
-                    className="bg-brand-red hover:bg-brand-red-hover text-white text-xs font-extrabold px-3.5 py-2.5 rounded-xl flex items-center justify-center lg:justify-between shadow-sm transition-all active:scale-95 group/link mt-2.5 w-full"
-                  >
-                    <span>Ver todo en {currentCategory.name}</span>
-                    <ChevronRight className="w-4 h-4 ml-1 group-hover/link:translate-x-1 transition-transform" />
-                  </Link>
-                </div>
-              </div>
-
-              {/* Right Subcategories Grid (Separated by sleek horizontal divider lines) */}
+              {/* Full-Width Subcategories Grid */}
               <div
                 key={`subs-${currentCategory.slug}`}
-                className={`lg:col-span-3 grid animate-menu-content ${
+                className={`grid animate-menu-content ${
                   currentCategory.subcategories.length <= 3
                     ? 'grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-2'
-                    : 'grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-1 items-start'
+                    : 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-1.5 items-start'
                 }`}
               >
                 {currentCategory.subcategories.map((sub) => {
+                  const subImg = getCategoryImage(sub);
                   return (
                     <button
                       key={sub.id}
                       onClick={() => handleSubcategoryClick(sub.slug)}
                       className="flex items-center gap-3 py-2.5 px-1.5 border-b border-white/10 hover:border-brand-red/70 transition-all cursor-pointer group text-left"
                     >
-                      <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-slate-300 group-hover:bg-brand-red/20 group-hover:text-brand-red-accent transition-colors shrink-0">
-                        <DynamicIcon item={sub} className="w-4 h-4" />
-                      </div>
+                      {subImg ? (
+                        <div className="w-8 h-8 rounded-lg bg-white p-0.5 flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
+                          <img src={subImg} alt={sub.name} className="w-full h-full object-contain" />
+                        </div>
+                      ) : (
+                        <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-slate-300 group-hover:bg-brand-red/20 group-hover:text-brand-red-accent transition-colors shrink-0">
+                          <DynamicIcon item={sub} className="w-4 h-4" />
+                        </div>
+                      )}
                       <span className="text-sm font-medium text-slate-200 group-hover:text-white transition-colors truncate">
                         {sub.name}
                       </span>

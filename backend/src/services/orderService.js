@@ -107,24 +107,38 @@ async function createOrderCore({
   // Save address as default if user checked "Guardar mi información" and is not pickup
   if (userId && shipping_address && shipping_address.save_info && !shipping_address.is_pickup && shipping_address.address_line1) {
     try {
-      const existingAddress = await Address.findOne({ where: { user_id: userId }, transaction });
+      await Address.update({ is_default: false }, { where: { user_id: userId }, transaction });
+
+      const cleanLine1 = String(shipping_address.address_line1 || '').trim();
+      const cleanState = String(shipping_address.department || 'Lima').trim();
+      const matchingAddress = await Address.findOne({
+        where: { user_id: userId, address_line1: cleanLine1, state: cleanState },
+        transaction
+      });
+
       const addressData = {
         user_id: userId,
         recipient_name: shipping_address.recipient_name || userName || 'Cliente',
         phone: shipping_address.phone || '999999999',
-        address_line1: shipping_address.address_line1 || '',
-        address_line2: [shipping_address.apartment_notes, shipping_address.reference].filter(Boolean).join(' - '),
+        recipient_document: shipping_address.recipient_document?.trim() || null,
+        address_line1: cleanLine1,
+        address_line2: shipping_address.apartment_notes?.trim() || null,
+        reference: shipping_address.reference?.trim() || null,
         city: shipping_address.district || shipping_address.province || 'Lima',
-        state: shipping_address.department || 'Lima',
+        province: shipping_address.province?.trim() || null,
+        state: cleanState,
         postal_code: '15001',
         country: 'Perú',
         is_default: true
       };
 
-      if (existingAddress) {
-        await existingAddress.update(addressData, { transaction });
+      if (matchingAddress) {
+        await matchingAddress.update(addressData, { transaction });
       } else {
-        await Address.create(addressData, { transaction });
+        await Address.create({
+          ...addressData,
+          title: shipping_address.title?.trim() || 'Dirección de envío'
+        }, { transaction });
       }
     } catch (addrErr) {
       console.error('[AddressSaveError]', addrErr);

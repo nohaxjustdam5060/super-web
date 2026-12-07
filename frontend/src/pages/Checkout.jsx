@@ -222,26 +222,71 @@ export default function Checkout() {
   // Terms and conditions acceptance
   const [acceptedTerms, setAcceptedTerms] = useState(false);
 
-  // Address Form - Persisted in localStorage & pre-filled from user profile
-  const [shippingAddress, setShippingAddress] = useState(() => {
+  const initialEmptyAddress = {
+    recipient_name: user?.name || '',
+    recipient_document: '',
+    phone: user?.phone || '',
+    address_line1: '',
+    department: 'Lima',
+    province: 'Lima',
+    district: '',
+    apartment_notes: '',
+    reference: '',
+    save_info: true
+  };
+
+  // Saved addresses from user profile & selector mode ('saved' | 'custom')
+  const [savedAddresses, setSavedAddresses] = useState(() => user?.addresses || []);
+  const defaultSavedAddress = savedAddresses.find((a) => a.is_default) || null;
+  const [addressSourceMode, setAddressSourceMode] = useState(() => (
+    (user?.addresses || []).some((a) => a.is_default) ? 'saved' : 'custom'
+  ));
+
+  const mapSavedAddressToForm = (addr) => ({
+    recipient_name: addr.recipient_name || user?.name || '',
+    recipient_document: addr.recipient_document || '',
+    phone: addr.phone || user?.phone || '',
+    address_line1: addr.address_line1 || '',
+    department: addr.state || 'Lima',
+    province: addr.province || addr.state || 'Lima',
+    district: addr.city || '',
+    apartment_notes: addr.address_line2 || '',
+    reference: addr.reference || '',
+    save_info: false
+  });
+
+  // Draft for custom/manual address so toggling between saved & custom preserves manual entries
+  const [customAddressDraft, setCustomAddressDraft] = useState(() => {
     try {
       const saved = localStorage.getItem('super_shipping_address');
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return {
+          ...initialEmptyAddress,
+          ...parsed,
+          save_info: (user?.addresses || []).some((a) => a.is_default) ? false : Boolean(parsed.save_info)
+        };
+      }
     } catch (e) {
       console.error(e);
     }
-    return {
-      recipient_name: user?.name || '',
-      recipient_document: '', // DNI o Carné de Extranjería
-      phone: user?.phone || '',
-      address_line1: '',
-      department: 'Lima',
-      province: 'Lima',
-      district: '',
-      apartment_notes: '',
-      reference: '',
-      save_info: true
-    };
+    return initialEmptyAddress;
+  });
+
+  // Store Pickup Form - Independent state (pre-filled only from account name/phone, never from saved addresses)
+  const [pickupInfo, setPickupInfo] = useState(() => ({
+    recipient_name: user?.name || '',
+    phone: user?.phone || '',
+    recipient_document: ''
+  }));
+
+  // Address Form - Persisted in localStorage & pre-filled from default saved address if present
+  const [shippingAddress, setShippingAddress] = useState(() => {
+    const initialDefault = (user?.addresses || []).find((a) => a.is_default);
+    if (initialDefault) {
+      return mapSavedAddressToForm(initialDefault);
+    }
+    return customAddressDraft;
   });
 
   // Shipping Methods fetched from DB with fallback defaults
@@ -316,6 +361,11 @@ export default function Checkout() {
 
   useEffect(() => {
     if (user) {
+      setPickupInfo((prev) => ({
+        ...prev,
+        recipient_name: prev.recipient_name || user.name || '',
+        phone: prev.phone || user.phone || ''
+      }));
       setShippingAddress((prev) => ({
         ...prev,
         recipient_name: prev.recipient_name || user.name || '',
@@ -324,15 +374,18 @@ export default function Checkout() {
     }
   }, [user]);
 
+  // Persist ONLY custom/manual address entries in localStorage so saved principal address never contaminates "Otra dirección"
   useEffect(() => {
-    if (shippingAddress) {
+    if (addressSourceMode === 'custom' && shippingAddress) {
       localStorage.setItem('super_shipping_address', JSON.stringify(shippingAddress));
+      setCustomAddressDraft(shippingAddress);
     }
-  }, [shippingAddress]);
+  }, [shippingAddress, addressSourceMode]);
 
-  // Reactive Sync: Whenever recipient_document in Step 1 changes, populate draft buffer & keep Boleta document updated
+  // Reactive Sync: Whenever active recipient_document in Step 1 changes, populate draft buffer & keep Boleta document updated
   useEffect(() => {
-    const doc = String(shippingAddress.recipient_document || '').trim();
+    const rawDoc = isPickup ? pickupInfo.recipient_document : shippingAddress.recipient_document;
+    const doc = String(rawDoc || '').trim();
     if (doc) {
       const detectedType = detectDocumentType(doc);
       const formattedDoc = detectedType === 'DNI'
@@ -361,7 +414,7 @@ export default function Checkout() {
         });
       }
     }
-  }, [shippingAddress.recipient_document, invoiceInfo.invoice_type]);
+  }, [isPickup, pickupInfo.recipient_document, shippingAddress.recipient_document, invoiceInfo.invoice_type]);
 
   // Reactive Sync: If delivery address changes while useDeliveryAsFiscalAddress is active, keep fiscal address in sync
   useEffect(() => {
@@ -416,6 +469,28 @@ export default function Checkout() {
         setLoadingShippingMethods(false);
       });
   }, []);
+
+  // Load latest saved addresses from user profile on mount
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    axiosClient.get('/auth/profile')
+      .then((res) => {
+        if (res.data.success && res.data.user?.addresses) {
+          const list = res.data.user.addresses;
+          setSavedAddresses(list);
+          const def = list.find((a) => a.is_default) || null;
+          if (def) {
+            setAddressSourceMode('saved');
+            setShippingAddress(mapSavedAddressToForm(def));
+          } else {
+            setAddressSourceMode('custom');
+            setShippingAddress(customAddressDraft);
+          }
+        }
+      })
+      .catch((err) => console.error('[Checkout] Error loading saved addresses:', err));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated]);
 
   const [couponCode, setCouponCode] = useState('');
   const [discountAmount, setDiscountAmount] = useState(0);
@@ -503,7 +578,10 @@ export default function Checkout() {
   const getConsolidatedPayload = (overridePaymentMethod) => {
     const payloadShippingAddress = isPickup
       ? {
-          ...shippingAddress,
+          recipient_name: pickupInfo.recipient_name,
+          phone: pickupInfo.phone,
+          recipient_document: pickupInfo.recipient_document,
+          save_info: false,
           is_pickup: true,
           address_line1: 'Jr. Velarde 172, Cercado de Lima (Tienda Física SUPERLAPTOP)',
           department: 'Lima',
@@ -532,22 +610,26 @@ export default function Checkout() {
     if (e && e.preventDefault) e.preventDefault();
     const newErrors = {};
 
+    const activeName = isPickup ? pickupInfo.recipient_name : shippingAddress.recipient_name;
+    const activePhone = isPickup ? pickupInfo.phone : shippingAddress.phone;
+    const activeDoc = isPickup ? pickupInfo.recipient_document : shippingAddress.recipient_document;
+
     // 1. Common validations: Name and Phone
-    if (!shippingAddress.recipient_name?.trim()) {
+    if (!activeName?.trim()) {
       newErrors.recipient_name = `Por favor introduce el nombre y apellidos de quien ${isPickup ? 'recoge' : 'recibe'}.`;
     }
 
-    if (!shippingAddress.phone?.trim()) {
+    if (!activePhone?.trim()) {
       newErrors.phone = 'Introduce tu número de teléfono celular de contacto.';
-    } else if (!isValidPhone(shippingAddress.phone)) {
+    } else if (!isValidPhone(activePhone)) {
       newErrors.phone = 'Introduce un número de teléfono válido (mínimo 9 dígitos).';
     }
 
     // 2. Conditional validations by delivery method
     if (isPickup) {
-      if (!shippingAddress.recipient_document?.trim()) {
+      if (!activeDoc?.trim()) {
         newErrors.recipient_document = 'Introduce el DNI o Carné de Extranjería de la persona que recogerá en tienda.';
-      } else if (isFakeOrSequentialDocument(shippingAddress.recipient_document)) {
+      } else if (isFakeOrSequentialDocument(activeDoc)) {
         newErrors.recipient_document = 'El documento de identidad ingresado no es válido.';
       }
     } else {
@@ -563,7 +645,7 @@ export default function Checkout() {
       if (!shippingAddress.district?.trim()) {
         newErrors.district = 'Introduce el distrito.';
       }
-      if (shippingAddress.recipient_document?.trim() && isFakeOrSequentialDocument(shippingAddress.recipient_document)) {
+      if (activeDoc?.trim() && isFakeOrSequentialDocument(activeDoc)) {
         newErrors.recipient_document = 'El documento de identidad ingresado no es válido.';
       }
     }
@@ -578,7 +660,7 @@ export default function Checkout() {
 
     // UX Optimization: Sincronización reactiva de Boleta con los datos más recientes del Paso 1
     if (invoiceInfo.invoice_type === 'boleta') {
-      const docStep1 = String(shippingAddress.recipient_document || '').trim();
+      const docStep1 = String(activeDoc || '').trim();
       if (docStep1) {
         const detectedType = detectDocumentType(docStep1);
         const formatted = detectedType === 'DNI'
@@ -1099,9 +1181,9 @@ export default function Checkout() {
                             name="recipient_name"
                             type="text"
                             placeholder="Nombre completo"
-                            value={shippingAddress.recipient_name}
+                            value={pickupInfo.recipient_name}
                             onChange={(e) => {
-                              setShippingAddress({ ...shippingAddress, recipient_name: e.target.value });
+                              setPickupInfo({ ...pickupInfo, recipient_name: e.target.value });
                               clearError('recipient_name');
                             }}
                             className={`w-full bg-white rounded-xl px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none transition-all duration-150 caret-brand-red ${
@@ -1128,9 +1210,9 @@ export default function Checkout() {
                             type="text"
                             maxLength={12}
                             placeholder="DNI o Carné de Extranjería"
-                            value={shippingAddress.recipient_document}
+                            value={pickupInfo.recipient_document}
                             onChange={(e) => {
-                              setShippingAddress({ ...shippingAddress, recipient_document: e.target.value.trim() });
+                              setPickupInfo({ ...pickupInfo, recipient_document: e.target.value.trim() });
                               clearError('recipient_document');
                             }}
                             className={`w-full bg-white rounded-xl px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none transition-all duration-150 caret-brand-red ${
@@ -1162,9 +1244,9 @@ export default function Checkout() {
                           type="tel"
                           maxLength={15}
                           placeholder="Teléfono celular"
-                          value={shippingAddress.phone}
+                          value={pickupInfo.phone}
                           onChange={(e) => {
-                            setShippingAddress({ ...shippingAddress, phone: e.target.value.replace(/[^\d+ ]/g, '') });
+                            setPickupInfo({ ...pickupInfo, phone: e.target.value.replace(/[^\d+ ]/g, '') });
                             clearError('phone');
                           }}
                           className={`w-full bg-white rounded-xl px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none transition-all duration-150 caret-brand-red ${
@@ -1192,6 +1274,71 @@ export default function Checkout() {
                     <h4 className="font-semibold text-gray-900 text-xs sm:text-sm flex items-center">
                       <Truck className="w-4 h-4 mr-1.5 text-brand-red shrink-0" /> Datos de Envío y Destinatario
                     </h4>
+
+                    {/* Saved Principal Address vs Custom Address Selector */}
+                    {defaultSavedAddress && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (addressSourceMode === 'custom') {
+                              setCustomAddressDraft(shippingAddress);
+                            }
+                            setAddressSourceMode('saved');
+                            setShippingAddress(mapSavedAddressToForm(defaultSavedAddress));
+                            setErrors({});
+                          }}
+                          className={`px-3 py-2.5 rounded-xl border-2 text-left flex items-center gap-2.5 transition-all cursor-pointer ${
+                            addressSourceMode === 'saved'
+                              ? 'border-brand-red bg-red-50/20 shadow-sm ring-1 ring-brand-red/30'
+                              : 'border-gray-200 hover:border-gray-300 bg-white'
+                          }`}
+                        >
+                          <SelectionRadio selected={addressSourceMode === 'saved'} />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-semibold text-xs text-gray-900 truncate">
+                                {defaultSavedAddress.title || 'Dirección Principal'}
+                              </span>
+                              {defaultSavedAddress.is_default && (
+                                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 shrink-0">
+                                  Principal
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-[11px] text-gray-500 truncate mt-0.5">
+                              {defaultSavedAddress.address_line1}
+                              {defaultSavedAddress.city ? `, ${defaultSavedAddress.city}` : ''}
+                              {defaultSavedAddress.state ? `, ${defaultSavedAddress.state}` : ''}
+                            </p>
+                          </div>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAddressSourceMode('custom');
+                            setShippingAddress(customAddressDraft);
+                            setErrors({});
+                          }}
+                          className={`px-3 py-2.5 rounded-xl border-2 text-left flex items-center gap-2.5 transition-all cursor-pointer ${
+                            addressSourceMode === 'custom'
+                              ? 'border-brand-red bg-red-50/20 shadow-sm ring-1 ring-brand-red/30'
+                              : 'border-gray-200 hover:border-gray-300 bg-white'
+                          }`}
+                        >
+                          <SelectionRadio selected={addressSourceMode === 'custom'} />
+                          <div className="min-w-0 flex-1">
+                            <span className="font-semibold text-xs text-gray-900 block truncate">
+                              Otra dirección
+                            </span>
+                            <p className="text-[11px] text-gray-500 truncate mt-0.5">
+                              Ingresar una dirección nueva o temporal
+                            </p>
+                          </div>
+                        </button>
+                      </div>
+                    )}
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
                       <div>
@@ -1411,18 +1558,20 @@ export default function Checkout() {
                       </div>
                     </div>
 
-                    <div className="flex items-center space-x-2 pt-0.5">
-                      <input
-                        type="checkbox"
-                        id="save_info"
-                        checked={shippingAddress.save_info}
-                        onChange={(e) => setShippingAddress({ ...shippingAddress, save_info: e.target.checked })}
-                        className="w-4 h-4 text-brand-red rounded border-gray-300 focus:ring-brand-red cursor-pointer"
-                      />
-                      <label htmlFor="save_info" className="text-xs font-medium text-gray-700 cursor-pointer select-none">
-                        Guardar esta información como mi dirección por defecto para futuras compras
-                      </label>
-                    </div>
+                    {(!defaultSavedAddress || addressSourceMode === 'custom') && (
+                      <div className="flex items-center space-x-2 pt-0.5">
+                        <input
+                          type="checkbox"
+                          id="save_info"
+                          checked={shippingAddress.save_info}
+                          onChange={(e) => setShippingAddress({ ...shippingAddress, save_info: e.target.checked })}
+                          className="w-4 h-4 text-brand-red rounded border-gray-300 focus:ring-brand-red cursor-pointer"
+                        />
+                        <label htmlFor="save_info" className="text-xs font-medium text-gray-700 cursor-pointer select-none">
+                          Guardar esta información como mi dirección por defecto para futuras compras
+                        </label>
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -1468,7 +1617,7 @@ export default function Checkout() {
                         }
 
                         // Determinar el tipo de documento adecuado para Boleta
-                        const docStep1 = String(shippingAddress.recipient_document || '').trim();
+                        const docStep1 = String((isPickup ? pickupInfo.recipient_document : shippingAddress.recipient_document) || '').trim();
                         const detectedStep1 = detectDocumentType(docStep1);
 
                         // Si había un tipo previo en boleta distinto de RUC, o el tipo detectado del paso 1
@@ -1548,7 +1697,7 @@ export default function Checkout() {
                                 setDocumentDrafts((prev) => ({ ...prev, CE: invoiceInfo.document_number }));
                               }
 
-                              const docStep1 = String(shippingAddress.recipient_document || '').trim();
+                              const docStep1 = String((isPickup ? pickupInfo.recipient_document : shippingAddress.recipient_document) || '').trim();
                               let targetDNI = documentDrafts.DNI;
                               if (!targetDNI) {
                                 if (detectDocumentType(docStep1) === 'DNI') {
@@ -1568,7 +1717,7 @@ export default function Checkout() {
                                 setDocumentDrafts((prev) => ({ ...prev, DNI: invoiceInfo.document_number }));
                               }
 
-                              const docStep1 = String(shippingAddress.recipient_document || '').trim();
+                              const docStep1 = String((isPickup ? pickupInfo.recipient_document : shippingAddress.recipient_document) || '').trim();
                               let targetCE = documentDrafts.CE;
                               if (!targetCE) {
                                 if (detectDocumentType(docStep1) === 'CE') {

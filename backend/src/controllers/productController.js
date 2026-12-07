@@ -1,3 +1,4 @@
+const { Op, fn, col } = require('sequelize');
 const { Product, Category, Brand, ProductImage, ProductVariant, Review, User } = require('../models');
 const searchService = require('../services/searchService');
 const storageService = require('../services/storageService');
@@ -155,12 +156,55 @@ exports.getCategories = async (req, res, next) => {
     const offersCount = await Product.count({
       where: {
         is_active: true,
-        stock: { [require('sequelize').Op.gt]: 0 },
-        offer_price: { [require('sequelize').Op.and]: [{ [require('sequelize').Op.ne]: null }, { [require('sequelize').Op.gt]: 0 }] }
+        stock: { [Op.gt]: 0 },
+        offer_price: { [Op.and]: [{ [Op.ne]: null }, { [Op.gt]: 0 }] }
       }
     });
 
-    return res.json({ success: true, categories, hasOffers: offersCount > 0 });
+    const onlyWithProducts = req.query.only_with_products === 'true';
+
+    // Count active products per category_id in a single aggregated query
+    const countsRaw = await Product.findAll({
+      attributes: ['category_id', [fn('COUNT', col('id')), 'count']],
+      where: { is_active: true },
+      group: ['category_id'],
+      raw: true
+    });
+
+    const countByCategoryId = new Map();
+    for (const row of countsRaw) {
+      if (row.category_id) {
+        countByCategoryId.set(String(row.category_id), Number(row.count) || 0);
+      }
+    }
+
+    let formattedCategories = categories.map((cat) => {
+      const catJson = cat.toJSON();
+      const rawSubs = Array.isArray(catJson.subcategories) ? catJson.subcategories : [];
+      const subsWithCount = rawSubs.map((sub) => ({
+        ...sub,
+        product_count: countByCategoryId.get(String(sub.id)) || 0
+      }));
+
+      const visibleSubs = onlyWithProducts
+        ? subsWithCount.filter((sub) => sub.product_count > 0)
+        : subsWithCount;
+
+      const directCount = countByCategoryId.get(String(catJson.id)) || 0;
+      const totalCount = directCount + subsWithCount.reduce((acc, s) => acc + s.product_count, 0);
+
+      return {
+        ...catJson,
+        product_count: totalCount,
+        subcategories: visibleSubs
+      };
+    });
+
+    if (onlyWithProducts) {
+      formattedCategories = formattedCategories.filter((cat) => cat.product_count > 0);
+    }
+
+    return res.json({ success: true, categories: formattedCategories, hasOffers: offersCount > 0 });
   } catch (error) {
     next(error);
   }
