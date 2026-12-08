@@ -689,30 +689,26 @@ export default function ProductDetail() {
               <Layers className="w-4 h-4 mr-2 text-brand-red" /> Ficha Técnica Detallada
             </h4>
 
-            <div className="border border-gray-200 rounded-lg overflow-hidden shadow-xs w-full bg-white">
-              <div className="divide-y divide-gray-100">
-                {specsData.map((item, idx) => {
-                  const IconC = item.icon;
-                  return (
-                    <div
-                      key={idx}
-                      className={`p-3 sm:py-3.5 sm:px-6 flex flex-col sm:flex-row sm:items-start transition-colors gap-1 sm:gap-4 ${
-                        idx % 2 === 0 ? 'bg-white' : 'bg-gray-50/70'
-                      } hover:bg-red-50/30`}
-                    >
-                      {/* Property Key Label */}
-                      <div className="font-medium text-gray-600 w-full sm:w-1/3 flex items-center space-x-1.5 flex-shrink-0 text-[11px] sm:text-xs md:text-sm">
-                        <IconC className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-brand-red flex-shrink-0" />
-                        <span className="break-words leading-tight">{item.key}</span>
-                      </div>
-
-                      {/* Property Value (Auto-wrapping text with responsive sizing) */}
-                      <div className="font-semibold text-gray-900 w-full sm:w-2/3 break-words leading-snug text-[11px] sm:text-xs md:text-sm min-w-0 pl-5 sm:pl-0">
-                        {item.val}
-                      </div>
+            <div className="w-full bg-white">
+              <div className="divide-y divide-gray-200/80 border-t border-b border-gray-200/80">
+                {specsData.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className={`py-3 px-2 sm:py-3.5 sm:px-4 flex flex-col sm:flex-row sm:items-start transition-colors gap-1 sm:gap-4 ${
+                      idx % 2 === 0 ? 'bg-white' : 'bg-gray-50/70'
+                    } hover:bg-red-50/30`}
+                  >
+                    {/* Property Key Label */}
+                    <div className="font-medium text-gray-600 w-full sm:w-1/3 flex-shrink-0 text-[11px] sm:text-xs md:text-sm">
+                      <span className="break-words leading-tight">{item.key}</span>
                     </div>
-                  );
-                })}
+
+                    {/* Property Value (Auto-wrapping text with responsive sizing) */}
+                    <div className="font-semibold text-gray-900 w-full sm:w-2/3 break-words leading-snug text-[11px] sm:text-xs md:text-sm min-w-0">
+                      {item.val}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>

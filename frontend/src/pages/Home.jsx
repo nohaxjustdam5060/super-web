@@ -101,20 +101,21 @@ export default function Home() {
               name: 'Laptops Gaming',
               slug: 'laptops-gaming',
               image: '/images/categoria-laptops-gaming.jpg',
-              imageClass: 'scale-[1.55] group-hover:scale-[1.7]',
               badge: ''
             },
             {
               name: 'Laptops de Consumo',
               slug: 'laptops-consumo',
               image: '/images/categoria-laptops-consumo.jpg',
-              badge: ''
+              badge: '',
+              imageClass : 'scale-90 group-hover:scale-100'
             },
             {
               name: 'Laptops Empresariales',
               slug: 'laptops-empresariales',
               image: '/images/categoria-laptops-empresariales.jpg',
-              badge: ''
+              badge: '',
+              imageClass : 'scale-90 group-hover:scale-100'
             },
             {
               name: '2 en 1 / Convertibles',
@@ -129,7 +130,7 @@ export default function Home() {
               className="group flex flex-col items-center cursor-pointer w-full max-w-[176px] min-w-0"
             >
               {/* Circular Product Image Container (Fluid proportional scaling across all screen widths) */}
-              <div className="relative w-full aspect-square max-w-[176px] rounded-full border border-gray-200/80 shadow-sm overflow-hidden group-hover:shadow-xl group-hover:border-brand-red/40 transition-all duration-300 ease-out isolate bg-gray-100 flex items-center justify-center">
+              <div className={`relative w-full aspect-square max-w-[176px] rounded-full border border-gray-200/80 shadow-sm overflow-hidden group-hover:shadow-xl group-hover:border-brand-red/40 transition-all duration-300 ease-out isolate flex items-center justify-center ${cat.bgClass || 'bg-gray-200'}`}>
                 <img
                   src={cat.image}
                   alt={cat.name}

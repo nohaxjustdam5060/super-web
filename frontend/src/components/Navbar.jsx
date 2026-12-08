@@ -153,12 +153,24 @@ const CATEGORY_IMAGE_MAP = {
   'memorias-ram': '/images/subcat-memorias-ram.webp',
   'memorias ram': '/images/subcat-memorias-ram.webp',
   'almacenamiento': '/images/subcat-almacenamiento.webp',
+  'procesadores': '/images/subcat-procesadores.webp',
+  'tarjetas-de-video': '/images/subcat-tarjetas-video.webp',
+  'tarjetas de video': '/images/subcat-tarjetas-video.webp',
+  'fuentes-de-poder': '/images/subcat-fuentes-poder.webp',
+  'fuentes de poder': '/images/subcat-fuentes-poder.webp',
 
   // Subcategories - Periféricos, Móviles y Oficina
-  'audifonos': '/images/audifonos.png',
-  'audífonos': '/images/audifonos.png',
+  'audifonos': '/images/subcat-audifonos.webp',
+  'audífonos': '/images/subcat-audifonos.webp',
+  'mouse-y-teclados': '/images/subcat-mouse-teclados.webp',
+  'mouse y teclados': '/images/subcat-mouse-teclados.webp',
+  'parlantes-y-microfonos': '/images/subcat-parlantes-microfonos.webp',
+  'parlantes y micrófonos': '/images/subcat-parlantes-microfonos.webp',
+  'redes': '/images/subcat-redes.webp',
+  'redes & conectividad': '/images/subcat-redes.webp',
   'impresoras': '/images/impresora.png',
   'impresoras & multifuncionales': '/images/impresora.png',
+  'proyectores': '/images/subcat-proyectores.webp',
   'celulares': '/images/subcat-celulares.jpg',
   'tablets': '/images/tablet.png'
 };
