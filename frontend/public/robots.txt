@@ -5,6 +5,8 @@ Disallow: /admin
 Disallow: /checkout
 Disallow: /profile
 
+Sitemap: https://superlaptop.pe/sitemap.xml
+
 # Restrict common aggressive AI training crawlers from bulk scraping
 User-agent: GPTBot
 Disallow: /

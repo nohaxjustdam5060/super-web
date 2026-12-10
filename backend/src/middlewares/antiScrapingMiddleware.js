@@ -40,7 +40,9 @@ function antiScrapingMiddleware(req, res, next) {
     path.includes('/payments/webhook') ||
     path === '/health' ||
     path === '/api/health' ||
-    path === '/robots.txt'
+    path === '/robots.txt' ||
+    path === '/sitemap.xml' ||
+    path === '/api/sitemap.xml'
   ) {
     return next();
   }

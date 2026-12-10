@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { trackPageView } from './utils/analytics';
+import { syncCanonicalForRoute } from './utils/seo';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
@@ -41,8 +42,9 @@ export default function App() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const refreshCartQuietly = useCartStore((state) => state.refreshCartQuietly);
 
-  // Track virtual pageviews on SPA navigation for GTM / Google Ads
+  // Update canonical URL / og:url & track virtual pageviews on SPA navigation
   useEffect(() => {
+    syncCanonicalForRoute(location.pathname, location.search);
     trackPageView(`${location.pathname}${location.search}`, document.title);
   }, [location.pathname, location.search]);
 

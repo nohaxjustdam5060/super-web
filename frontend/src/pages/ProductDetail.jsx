@@ -12,6 +12,7 @@ import ProductDetailSkeleton from '../components/ProductDetailSkeleton';
 import axiosClient from '../api/axiosClient';
 import { generateWhatsAppOrderUrl } from '../utils/whatsappMessage';
 import { trackWhatsAppClick } from '../utils/analytics';
+import { setCanonicalAndMeta } from '../utils/seo';
 
 export default function ProductDetail() {
   const { slug } = useParams();
@@ -61,11 +62,20 @@ export default function ProductDetail() {
     setLoading(true);
     axiosClient.get(`/products/${slug}`)
       .then((res) => {
-        if (res.data.success) {
-          setProduct(res.data.product);
+        if (res.data.success && res.data.product) {
+          const loadedProduct = res.data.product;
+          setProduct(loadedProduct);
           setRelatedProducts(res.data.relatedProducts || []);
           setCurrentImageIndex(0);
           setQuantity(1);
+
+          setCanonicalAndMeta({
+            canonicalPath: `/product/${loadedProduct.slug || slug}`,
+            title: `${loadedProduct.name} | SUPERLAPTOP`,
+            description: loadedProduct.description
+              ? String(loadedProduct.description).replace(/\s+/g, ' ').trim().slice(0, 155)
+              : `Compra ${loadedProduct.name} con garantía oficial y envío a todo el Perú en SUPERLAPTOP.`
+          });
         }
       })
       .catch((err) => console.error(err))

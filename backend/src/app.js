@@ -3,6 +3,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const path = require('path');
 const routes = require('./routes');
+const sitemapController = require('./controllers/sitemapController');
 const errorHandler = require('./middlewares/errorHandler');
 const { apiLimiter } = require('./middlewares/rateLimiter');
 const antiScrapingMiddleware = require('./middlewares/antiScrapingMiddleware');
@@ -33,9 +34,13 @@ app.use('/api', apiLimiter);
 app.get('/robots.txt', (req, res) => {
   res.type('text/plain');
   res.send(
-    `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /checkout\nDisallow: /profile\n\nUser-agent: GPTBot\nDisallow: /\n\nUser-agent: CCBot\nDisallow: /\n`
+    `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /checkout\nDisallow: /profile\n\nSitemap: https://superlaptop.pe/sitemap.xml\n\nUser-agent: GPTBot\nDisallow: /\n\nUser-agent: CCBot\nDisallow: /\n`
   );
 });
+
+// Dynamic XML Sitemap endpoints (both root and /api alias for reverse-proxy setups)
+app.get('/sitemap.xml', sitemapController.getSitemapXml);
+app.get('/api/sitemap.xml', sitemapController.getSitemapXml);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
