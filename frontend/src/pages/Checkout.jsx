@@ -808,10 +808,15 @@ export default function Checkout() {
     <div className="max-w-[1440px] mx-auto px-4 py-8 space-y-8">
       {/* Step Indicators */}
       <div className="flex items-center justify-center space-x-4 max-w-xl mx-auto">
-        <div className="flex items-center space-x-2 text-sm font-semibold text-brand-red transition-colors duration-200">
+        <button
+          type="button"
+          onClick={() => step === 2 && setStep(1)}
+          disabled={step !== 2}
+          className={`flex items-center space-x-2 text-sm font-semibold text-brand-red transition-colors duration-200 ${step === 2 ? 'cursor-pointer' : 'cursor-default'}`}
+        >
           <span className="w-7 h-7 rounded-full bg-brand-red text-white flex items-center justify-center text-xs">1</span>
           <span>Envío & Método</span>
-        </div>
+        </button>
         <div className={`w-12 h-0.5 transition-colors duration-300 ${step >= 2 ? 'bg-brand-red' : 'bg-gray-300'}`} />
         <div className={`flex items-center space-x-2 text-sm font-semibold transition-colors duration-200 ${step === 2 ? 'text-brand-red' : 'text-gray-400'}`}>
           <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs transition-colors duration-200 ${step === 2 ? 'bg-brand-red text-white' : 'bg-gray-300 text-gray-700'}`}>2</span>

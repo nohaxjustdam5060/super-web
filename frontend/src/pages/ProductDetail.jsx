@@ -646,14 +646,18 @@ export default function ProductDetail() {
             </a>
 
             {/* Service Highlights */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 text-[10px] sm:text-xs pt-1">
-              <div className="flex items-center space-x-2 text-gray-600 bg-gray-50 p-2 sm:p-2.5 rounded-md border border-gray-100 min-w-0">
-                <Truck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-brand-blue flex-shrink-0" />
-                <span className="break-words leading-tight">Envío express en 24 horas</span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-gray-200 border-t border-gray-200/80 pt-3 mt-1 text-[11px] sm:text-xs">
+              <div className="flex items-center justify-center sm:justify-start space-x-2 text-gray-600 py-2 sm:py-1 sm:pr-4 min-w-0">
+                <Truck className="w-4 h-4 text-gray-900 flex-shrink-0" strokeWidth={1.75} />
+                <span className="break-words leading-tight">
+                  Envío express en <strong className="font-bold text-gray-900">24 horas</strong>
+                </span>
               </div>
-              <div className="flex items-center space-x-2 text-gray-600 bg-gray-50 p-2 sm:p-2.5 rounded-md border border-gray-100 min-w-0">
-                <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-600 flex-shrink-0" />
-                <span className="break-words leading-tight">Garantía Oficial 12 meses</span>
+              <div className="flex items-center justify-center sm:justify-start space-x-2 text-gray-600 py-2 sm:py-1 sm:pl-4 min-w-0">
+                <ShieldCheck className="w-4 h-4 text-gray-900 flex-shrink-0" strokeWidth={1.75} />
+                <span className="break-words leading-tight">
+                  Garantía Oficial <strong className="font-bold text-gray-900">12 meses</strong>
+                </span>
               </div>
             </div>
           </div>
@@ -668,27 +672,31 @@ export default function ProductDetail() {
         </div>
 
         <div className="p-6 sm:p-8 space-y-8">
-          {/* High-level Feature Cards (Processor, RAM, Storage, Screen) */}
+          {/* High-level Feature Strip (Flat & Sharp-Edged single container) */}
           {highlightedSpecs.length > 0 && (
             <div className="space-y-3">
               <h4 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
                 Características Destacadas
               </h4>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-                {highlightedSpecs.map((sp, idx) => {
-                  const IconComp = sp.icon;
-                  return (
-                    <div key={idx} className="bg-slate-900 text-white p-3.5 sm:p-4 rounded-md flex flex-col justify-between space-y-2 shadow-md hover:scale-102 transition-transform min-w-0">
-                      <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-md bg-brand-red flex items-center justify-center flex-shrink-0">
-                        <IconComp className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
+              <div className="bg-gray-100 rounded-none shadow-none border-0 py-7 sm:py-9 px-4 sm:px-6">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-8">
+                  {highlightedSpecs.map((sp, idx) => {
+                    const IconComp = sp.icon;
+                    return (
+                      <div key={idx} className="flex flex-col items-center text-center space-y-2.5 min-w-0">
+                        <IconComp className="w-6 h-6 sm:w-7 sm:h-7 text-gray-900 flex-shrink-0" strokeWidth={1.5} />
+                        <div className="space-y-0.5 min-w-0 w-full">
+                          <span className="text-xs sm:text-sm font-bold text-gray-900 break-words leading-tight block">
+                            {sp.val}
+                          </span>
+                          <span className="text-[11px] sm:text-xs font-normal text-gray-600 block truncate">
+                            {sp.key}
+                          </span>
+                        </div>
                       </div>
-                      <div className="min-w-0">
-                        <span className="text-[9px] sm:text-[10px] font-semibold text-gray-400 uppercase block truncate">{sp.key}</span>
-                        <span className="text-xs sm:text-sm font-semibold break-words leading-tight block">{sp.val}</span>
-                      </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
             </div>
           )}

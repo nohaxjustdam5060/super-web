@@ -1,11 +1,16 @@
 User-agent: *
 Allow: /
+Allow: /api/sitemap.xml
+Allow: /api/products
+Allow: /api/categories
+Allow: /api/brands
 Disallow: /api/
 Disallow: /admin
 Disallow: /checkout
+Disallow: /cart
 Disallow: /profile
 
-Sitemap: https://superlaptop.pe/sitemap.xml
+Sitemap: https://superlaptop.pe/api/sitemap.xml
 
 # Restrict common aggressive AI training crawlers from bulk scraping
 User-agent: GPTBot

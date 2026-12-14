@@ -131,23 +131,17 @@ export default function HeroCarousel() {
             {/* Track Set 1 */}
             <div className="flex items-center space-x-6 pr-6">
               <div className="flex items-center gap-2 shrink-0">
-                <div className="w-6 h-6 rounded-md bg-slate-800/70 border border-slate-700/60 flex items-center justify-center shrink-0">
-                  <Truck className="w-3.5 h-3.5 text-brand-red" strokeWidth={2} />
-                </div>
+                <Truck className="w-4 h-4 text-gray-300 shrink-0" strokeWidth={1.6} />
                 <span className="text-white font-medium text-xs whitespace-nowrap">Envío Express a Todo el Perú</span>
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                <div className="w-6 h-6 rounded-md bg-slate-800/70 border border-slate-700/60 flex items-center justify-center shrink-0">
-                  <ShieldCheck className="w-3.5 h-3.5 text-brand-red" strokeWidth={2} />
-                </div>
+                <ShieldCheck className="w-4 h-4 text-gray-300 shrink-0" strokeWidth={1.6} />
                 <span className="text-white font-medium text-xs whitespace-nowrap">Garantía Oficial 12 meses</span>
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                <div className="w-6 h-6 rounded-md bg-slate-800/70 border border-slate-700/60 flex items-center justify-center shrink-0">
-                  <CreditCard className="w-3.5 h-3.5 text-brand-red" strokeWidth={2} />
-                </div>
+                <CreditCard className="w-4 h-4 text-gray-300 shrink-0" strokeWidth={1.6} />
                 <span className="text-white font-medium text-xs whitespace-nowrap">Medios de Pago Seguros</span>
               </div>
             </div>
@@ -155,23 +149,17 @@ export default function HeroCarousel() {
             {/* Track Set 2 (Identical Duplicate for Seamless Infinite Loop) */}
             <div className="flex items-center space-x-6 pr-6">
               <div className="flex items-center gap-2 shrink-0">
-                <div className="w-6 h-6 rounded-md bg-slate-800/70 border border-slate-700/60 flex items-center justify-center shrink-0">
-                  <Truck className="w-3.5 h-3.5 text-brand-red" strokeWidth={2} />
-                </div>
+                <Truck className="w-4 h-4 text-gray-300 shrink-0" strokeWidth={1.6} />
                 <span className="text-white font-medium text-xs whitespace-nowrap">Envío Express a Todo el Perú</span>
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                <div className="w-6 h-6 rounded-md bg-slate-800/70 border border-slate-700/60 flex items-center justify-center shrink-0">
-                  <ShieldCheck className="w-3.5 h-3.5 text-brand-red" strokeWidth={2} />
-                </div>
+                <ShieldCheck className="w-4 h-4 text-gray-300 shrink-0" strokeWidth={1.6} />
                 <span className="text-white font-medium text-xs whitespace-nowrap">Garantía Oficial 12 meses</span>
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                <div className="w-6 h-6 rounded-md bg-slate-800/70 border border-slate-700/60 flex items-center justify-center shrink-0">
-                  <CreditCard className="w-3.5 h-3.5 text-brand-red" strokeWidth={2} />
-                </div>
+                <CreditCard className="w-4 h-4 text-gray-300 shrink-0" strokeWidth={1.6} />
                 <span className="text-white font-medium text-xs whitespace-nowrap">Medios de Pago Seguros</span>
               </div>
             </div>
@@ -181,27 +169,21 @@ export default function HeroCarousel() {
         {/* Desktop View: Centered Horizontal Row (md:) */}
         <div className="hidden md:flex items-center justify-center gap-6 lg:gap-12 max-w-[1440px] mx-auto w-full">
           <div className="flex items-center gap-2.5">
-            <div className="w-6 h-6 rounded-md bg-slate-800/70 border border-slate-700/60 flex items-center justify-center shrink-0">
-              <Truck className="w-3.5 h-3.5 text-brand-red" strokeWidth={2} />
-            </div>
+            <Truck className="w-[18px] h-[18px] text-gray-300 shrink-0" strokeWidth={1.6} />
             <span className="text-white font-medium text-xs sm:text-xs md:text-sm whitespace-nowrap">Envío Express a Todo el Perú</span>
           </div>
 
           <div className="w-px h-4 bg-slate-800 shrink-0" />
 
           <div className="flex items-center gap-2.5">
-            <div className="w-6 h-6 rounded-md bg-slate-800/70 border border-slate-700/60 flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-3.5 h-3.5 text-brand-red" strokeWidth={2} />
-            </div>
+            <ShieldCheck className="w-[18px] h-[18px] text-gray-300 shrink-0" strokeWidth={1.6} />
             <span className="text-white font-medium text-xs sm:text-xs md:text-sm whitespace-nowrap">Garantía Oficial 12 meses</span>
           </div>
 
           <div className="w-px h-4 bg-slate-800 shrink-0" />
 
           <div className="flex items-center gap-2.5">
-            <div className="w-6 h-6 rounded-md bg-slate-800/70 border border-slate-700/60 flex items-center justify-center shrink-0">
-              <CreditCard className="w-3.5 h-3.5 text-brand-red" strokeWidth={2} />
-            </div>
+            <CreditCard className="w-[18px] h-[18px] text-gray-300 shrink-0" strokeWidth={1.6} />
             <span className="text-white font-medium text-xs sm:text-xs md:text-sm whitespace-nowrap">Medios de Pago Seguros</span>
           </div>
         </div>

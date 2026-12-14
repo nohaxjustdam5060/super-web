@@ -34,7 +34,7 @@ app.use('/api', apiLimiter);
 app.get('/robots.txt', (req, res) => {
   res.type('text/plain');
   res.send(
-    `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /checkout\nDisallow: /profile\n\nSitemap: https://superlaptop.pe/sitemap.xml\n\nUser-agent: GPTBot\nDisallow: /\n\nUser-agent: CCBot\nDisallow: /\n`
+    `User-agent: *\nAllow: /\nAllow: /api/sitemap.xml\nAllow: /api/products\nAllow: /api/categories\nAllow: /api/brands\nDisallow: /api/\nDisallow: /admin\nDisallow: /checkout\nDisallow: /cart\nDisallow: /profile\n\nSitemap: https://superlaptop.pe/api/sitemap.xml\n\nUser-agent: GPTBot\nDisallow: /\n\nUser-agent: CCBot\nDisallow: /\n\nUser-agent: anthropic-ai\nDisallow: /\n\nUser-agent: Bytespider\nDisallow: /\n`
   );
 });
 
