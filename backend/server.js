@@ -1,6 +1,6 @@
 const app = require('./src/app');
 const sequelize = require('./src/config/database');
-const { ShippingMethod } = require('./src/models');
+const { ShippingMethod, Brand, Product } = require('./src/models');
 const logger = require('./src/config/logger');
 const orderExpirationService = require('./src/services/orderExpirationService');
 const cartReminderService = require('./src/services/cartReminderService');
@@ -26,6 +26,57 @@ async function startServer() {
       }
     } catch (shippingErr) {
       logger.error('Error updating ShippingMethod name on startup:', shippingErr);
+    }
+
+    // One-time idempotent cleanup for duplicate laptop brands in production
+    try {
+      await sequelize.transaction(async (transaction) => {
+        const laptopBrands = ['ASUS', 'LENOVO', 'DELL', 'ACER', 'GIGABYTE', 'HP', 'MSI'];
+        const allBrands = await Brand.findAll({ transaction });
+
+        for (const canonicalName of laptopBrands) {
+          const canonicalSlug = canonicalName.toLowerCase();
+          const wordRegex = new RegExp(`\\b${canonicalName}\\b`, 'i');
+
+          let canonicalBrand =
+            allBrands.find((b) => b.slug === canonicalSlug) ||
+            allBrands.find((b) => String(b.name || '').trim().toUpperCase() === canonicalName);
+
+          const variantBrands = allBrands.filter(
+            (b) => (!canonicalBrand || b.id !== canonicalBrand.id) && wordRegex.test(String(b.name || ''))
+          );
+
+          if (variantBrands.length === 0) continue;
+
+          if (!canonicalBrand) {
+            canonicalBrand = await Brand.create(
+              { name: canonicalName, slug: canonicalSlug },
+              { transaction }
+            );
+          } else if (canonicalBrand.name !== canonicalName || canonicalBrand.slug !== canonicalSlug) {
+            await canonicalBrand.update(
+              { name: canonicalName, slug: canonicalSlug },
+              { transaction }
+            );
+          }
+
+          const variantIds = variantBrands.map((b) => b.id);
+          const [reassignedCount] = await Product.update(
+            { brand_id: canonicalBrand.id },
+            { where: { brand_id: variantIds }, transaction }
+          );
+          const deletedCount = await Brand.destroy({
+            where: { id: variantIds },
+            transaction
+          });
+
+          logger.info(
+            `[BrandCleanup] ${canonicalName}: ${reassignedCount} productos reasignados, ${deletedCount} marcas duplicadas eliminadas.`
+          );
+        }
+      });
+    } catch (brandCleanupErr) {
+      logger.error('Error cleaning up duplicate laptop brands on startup:', brandCleanupErr);
     }
   } catch (error) {
     logger.error('Unable to connect to the database, starting in fallback mode:', error);

@@ -326,13 +326,28 @@ class CuadradoSyncService {
    * Infer or create Brand based on API brand object or product name keywords
    */
   async getOrCreateBrandForProduct(productName, brandCache, explicitBrand = null) {
+    const LAPTOP_CANONICAL_BRANDS = ['ASUS', 'LENOVO', 'DELL', 'ACER', 'GIGABYTE', 'HP', 'MSI'];
     let brandNameCandidate = null;
+    let rawExplicitBrand = null;
 
     if (explicitBrand) {
       if (typeof explicitBrand === 'string' && explicitBrand.trim().length > 0) {
-        brandNameCandidate = explicitBrand.trim().toUpperCase();
+        rawExplicitBrand = explicitBrand.trim().toUpperCase();
       } else if (typeof explicitBrand === 'object' && explicitBrand.name) {
-        brandNameCandidate = String(explicitBrand.name).trim().toUpperCase();
+        rawExplicitBrand = String(explicitBrand.name).trim().toUpperCase();
+      }
+    }
+
+    if (rawExplicitBrand) {
+      for (const laptopBrand of LAPTOP_CANONICAL_BRANDS) {
+        const regex = new RegExp(`\\b${laptopBrand}\\b`, 'i');
+        if (regex.test(rawExplicitBrand)) {
+          brandNameCandidate = laptopBrand;
+          break;
+        }
+      }
+      if (!brandNameCandidate) {
+        brandNameCandidate = rawExplicitBrand;
       }
     }
 
