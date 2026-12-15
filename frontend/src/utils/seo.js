@@ -1,6 +1,53 @@
-const SITE_URL = 'https://superlaptop.pe';
+export const SITE_URL = 'https://superlaptop.pe';
 const DEFAULT_TITLE = 'SUPERLAPTOP | Tienda de Laptops, Componentes de PC y Tecnología';
 const DEFAULT_DESCRIPTION = 'SUPERLAPTOP es la tienda líder en laptops, computadoras, procesadores, tarjetas de video, memorias RAM, SSDs y accesorios gamer en Perú.';
+
+export function truncateAtWord(text, maxLength = 155) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!clean || clean.length <= maxLength) return clean;
+  const limit = Math.max(20, maxLength - 3);
+  const sliced = clean.slice(0, limit);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const base = lastSpace > Math.floor(limit * 0.5) ? sliced.slice(0, lastSpace) : sliced;
+  return `${base.replace(/[,;:\-.\s]+$/, '')}...`;
+}
+
+export function setRobotsMeta(content) {
+  if (typeof document === 'undefined') return;
+  if (!content) {
+    clearRobotsMeta();
+    return;
+  }
+  upsertMetaName('robots', content);
+}
+
+export function clearRobotsMeta() {
+  if (typeof document === 'undefined') return;
+  const existing = document.querySelector('meta[name="robots"]');
+  if (existing) {
+    existing.remove();
+  }
+}
+
+export function upsertJsonLd(id, data) {
+  if (typeof document === 'undefined' || !id || !data) return;
+  let script = document.getElementById(id);
+  if (!script) {
+    script = document.createElement('script');
+    script.type = 'application/ld+json';
+    script.id = id;
+    document.head.appendChild(script);
+  }
+  script.textContent = JSON.stringify(data);
+}
+
+export function removeJsonLd(id) {
+  if (typeof document === 'undefined' || !id) return;
+  const existing = document.getElementById(id);
+  if (existing) {
+    existing.remove();
+  }
+}
 
 function upsertMetaProperty(propertyName, content) {
   if (typeof document === 'undefined') return;
@@ -49,6 +96,7 @@ export function setCanonicalAndMeta({ canonicalPath = '/', title, description } 
 }
 
 export function syncCanonicalForRoute(pathname = '/', search = '') {
+  clearRobotsMeta();
   const normalizedPath = pathname === '/policies' ? '/politicas' : pathname;
 
   if (normalizedPath === '/') {

@@ -12,7 +12,15 @@ import ProductDetailSkeleton from '../components/ProductDetailSkeleton';
 import axiosClient from '../api/axiosClient';
 import { generateWhatsAppOrderUrl } from '../utils/whatsappMessage';
 import { trackWhatsAppClick } from '../utils/analytics';
-import { setCanonicalAndMeta } from '../utils/seo';
+import {
+  SITE_URL,
+  setCanonicalAndMeta,
+  truncateAtWord,
+  setRobotsMeta,
+  clearRobotsMeta,
+  upsertJsonLd,
+  removeJsonLd
+} from '../utils/seo';
 
 export default function ProductDetail() {
   const { slug } = useParams();
@@ -69,16 +77,43 @@ export default function ProductDetail() {
           setCurrentImageIndex(0);
           setQuantity(1);
 
+          const effectivePrice = Number(loadedProduct.offer_price || loadedProduct.price || 0);
+          const isInternalItem =
+            effectivePrice <= 0 ||
+            /flete/i.test(loadedProduct.slug || '') ||
+            /flete/i.test(loadedProduct.name || '');
+
+          if (isInternalItem) {
+            setRobotsMeta('noindex, nofollow');
+          } else {
+            clearRobotsMeta();
+          }
+
+          const rawDesc = String(loadedProduct.description || '').replace(/\s+/g, ' ').trim();
+          const cleanName = String(loadedProduct.name || '').replace(/\s+/g, ' ').trim();
+          const hasDistinctLongDesc =
+            rawDesc.length > 40 && rawDesc.toLowerCase() !== cleanName.toLowerCase();
+
+          const metaDescription = hasDistinctLongDesc
+            ? truncateAtWord(rawDesc, 155)
+            : truncateAtWord(
+                `Compra ${cleanName} en SUPERLAPTOP Perú. Garantía oficial de 12 meses, boleta o factura y envío seguro a Lima y provincias.`,
+                155
+              );
+
           setCanonicalAndMeta({
             canonicalPath: `/product/${loadedProduct.slug || slug}`,
-            title: `${loadedProduct.name} | SUPERLAPTOP`,
-            description: loadedProduct.description
-              ? String(loadedProduct.description).replace(/\s+/g, ' ').trim().slice(0, 155)
-              : `Compra ${loadedProduct.name} con garantía oficial y envío a todo el Perú en SUPERLAPTOP.`
+            title: `${cleanName} | SUPERLAPTOP`,
+            description: metaDescription
           });
+        } else {
+          setRobotsMeta('noindex, nofollow');
         }
       })
-      .catch((err) => console.error(err))
+      .catch((err) => {
+        console.error(err);
+        setRobotsMeta('noindex, nofollow');
+      })
       .finally(() => setLoading(false));
   }, [slug]);
 
@@ -107,10 +142,14 @@ export default function ProductDetail() {
     const specs = [];
 
     // 1. Processor
-    let cpu = product.processor_family;
-    if (!cpu) {
-      const match = product.name.match(/\b(intel\s*core\s*i[3579]-?\d*|ryzen\s*[3579]-?\d*|core\s*ultra\s*[579]|athlon|pentium|celeron)\b/i);
-      if (match) cpu = match[0].toUpperCase();
+    let cpu = product.processor_family ? String(product.processor_family).replace(/[-\s]+$/, '').trim() : '';
+    if (!cpu || /[-]$/.test(String(product.processor_family || '').trim())) {
+      const match = product.name.match(
+        /\b(intel\s*core\s*(?:ultra\s*[3579](?:\s*[-\s]?\d{3,5}[a-z]{0,3})?|i[3579](?:\s*[-\s]?\d{3,5}[a-z]{0,3})?|[3579](?:\s*[-\s]\d{3,5}[a-z]{0,3}))|amd\s*ryzen\s*[3579](?:\s*[-\s]?\d{4}[a-z]{0,3})?|ryzen\s*[3579](?:\s*[-\s]?\d{4}[a-z]{0,3})?|athlon(?:\s+\w+)?|pentium(?:\s+\w+)?|celeron(?:\s+\w+)?)\b/i
+      );
+      if (match) {
+        cpu = match[0].replace(/\s+/g, ' ').replace(/[-\s]+$/, '').trim().toUpperCase();
+      }
     }
     if (cpu) specs.push({ key: 'Procesador', val: cpu, icon: Cpu, highlight: true });
 
@@ -295,6 +334,127 @@ export default function ProductDetail() {
   };
 
   const highlightedSpecs = specsData.filter(s => s.highlight);
+
+  // Compose rich 60-90 word product description for SEO & shoppers when ERP description is absent/short
+  const productDescriptionText = useMemo(() => {
+    if (!product) return '';
+    const rawDesc = String(product.description || '').replace(/\s+/g, ' ').trim();
+    const cleanName = String(product.name || '').replace(/\s+/g, ' ').trim();
+    if (rawDesc.length >= 260 && rawDesc.toLowerCase() !== cleanName.toLowerCase()) {
+      return rawDesc;
+    }
+
+    const findSpec = (label) => specsData.find((s) => s.key === label)?.val;
+    const cpu = findSpec('Procesador');
+    const ram = findSpec('Memoria RAM');
+    const storage = findSpec('Almacenamiento');
+    const screen = findSpec('Pantalla');
+    const gpu = findSpec('Gráficos (GPU)');
+
+    const parts = [];
+    const brandPrefix = product.brand?.name && !cleanName.toUpperCase().includes(product.brand.name.toUpperCase())
+      ? `${product.brand.name} `
+      : '';
+    const catLabel = product.category?.name ? ` de la categoría ${product.category.name}` : '';
+    parts.push(`Descubre ${brandPrefix}${cleanName}${catLabel}, un equipo nuevo y 100% original disponible en superlaptop.pe.`);
+
+    const techDetails = [];
+    if (cpu) techDetails.push(`procesador ${cpu}`);
+    if (ram) techDetails.push(`memoria ${ram}`);
+    if (storage) techDetails.push(`almacenamiento ${storage}`);
+    if (gpu) techDetails.push(`gráficos ${gpu}`);
+    if (screen) techDetails.push(`pantalla ${screen}`);
+
+    if (techDetails.length > 0) {
+      parts.push(`Ofrece un rendimiento sólido gracias a su configuración con ${techDetails.join(', ')}, ideal para trabajo, estudio o entretenimiento exigente.`);
+    } else {
+      parts.push(`Diseñado para ofrecer confiabilidad, durabilidad y alto desempeño en tareas diarias, profesionales o de entretenimiento.`);
+    }
+
+    parts.push('Compra con total seguridad en SUPERLAPTOP Perú con garantía oficial de 12 meses, emisión de boleta o factura electrónica y envío rápido a Lima y provincias.');
+    return parts.join(' ');
+  }, [product, specsData]);
+
+  // Inject dynamic Product + BreadcrumbList JSON-LD (keeps stock=0 indexable as OutOfStock)
+  useEffect(() => {
+    if (!product) {
+      removeJsonLd('ld-product');
+      removeJsonLd('ld-breadcrumb');
+      return;
+    }
+
+    const productUrl = `${SITE_URL}/product/${product.slug || slug}`;
+    const effectivePrice = Number(
+      product.offer_price && Number(product.offer_price) > 0 ? product.offer_price : product.price
+    ) || 0;
+    const imageUrls = imagesList.map((img) => img.image_url).filter(Boolean);
+    const availability = Number(product.stock) > 0
+      ? 'https://schema.org/InStock'
+      : 'https://schema.org/OutOfStock';
+
+    const productSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: product.name,
+      description: productDescriptionText || product.name,
+      ...(product.sku ? { sku: product.sku } : {}),
+      ...(imageUrls.length > 0 ? { image: imageUrls } : {}),
+      ...(product.brand?.name ? { brand: { '@type': 'Brand', name: product.brand.name } } : {}),
+      offers: {
+        '@type': 'Offer',
+        url: productUrl,
+        priceCurrency: 'PEN',
+        price: effectivePrice.toFixed(2),
+        availability,
+        itemCondition: 'https://schema.org/NewCondition'
+      }
+    };
+
+    if (Array.isArray(product.reviews) && product.reviews.length > 0) {
+      const validRatings = product.reviews
+        .map((r) => Number(r.rating))
+        .filter((n) => !Number.isNaN(n) && n > 0);
+      if (validRatings.length > 0) {
+        const avg = validRatings.reduce((acc, n) => acc + n, 0) / validRatings.length;
+        productSchema.aggregateRating = {
+          '@type': 'AggregateRating',
+          ratingValue: avg.toFixed(1),
+          reviewCount: validRatings.length
+        };
+      }
+    }
+
+    const breadcrumbItems = [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: 'Catálogo', item: `${SITE_URL}/catalog` }
+    ];
+    if (product.category?.slug && product.category?.name) {
+      breadcrumbItems.push({
+        '@type': 'ListItem',
+        position: 3,
+        name: product.category.name,
+        item: `${SITE_URL}/catalog?category_id=${encodeURIComponent(product.category.slug)}`
+      });
+    }
+    breadcrumbItems.push({
+      '@type': 'ListItem',
+      position: breadcrumbItems.length + 1,
+      name: product.name,
+      item: productUrl
+    });
+
+    upsertJsonLd('ld-product', productSchema);
+    upsertJsonLd('ld-breadcrumb', {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: breadcrumbItems
+    });
+
+    return () => {
+      removeJsonLd('ld-product');
+      removeJsonLd('ld-breadcrumb');
+    };
+  }, [product, imagesList, productDescriptionText, slug]);
 
   return (
     <div className="max-w-[1440px] mx-auto px-4 py-8 space-y-10">
@@ -731,7 +891,17 @@ export default function ProductDetail() {
             </div>
           </div>
 
-          
+          {/* Product Description Block (SEO & Shopper Summary) */}
+          {productDescriptionText && (
+            <div className="space-y-2.5 pt-2">
+              <h4 className="text-sm font-semibold text-gray-900 flex items-center">
+                <FileText className="w-4 h-4 mr-2 text-brand-red" /> Descripción del Producto
+              </h4>
+              <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                {productDescriptionText}
+              </p>
+            </div>
+          )}
         </div>
       </div>
 

@@ -33,19 +33,44 @@ exports.getSitemapXml = async (req, res, next) => {
       { loc: `${baseUrl}/libro-de-reclamaciones`, lastmod: today, changefreq: 'monthly', priority: '0.3' }
     ];
 
-    // 2. Active categories/subcategories with at least 1 active product
+    const INDEXABLE_PRODUCT_WHERE = {
+      is_active: true,
+      price: { [Op.gt]: 0 },
+      slug: {
+        [Op.and]: [
+          { [Op.ne]: null },
+          { [Op.ne]: '' },
+          { [Op.notILike]: '%flete%' }
+        ]
+      },
+      name: {
+        [Op.notILike]: '%flete%'
+      }
+    };
+
+    // 2. Active categories/subcategories with at least 1 indexable product (including stock = 0)
     const countsRaw = await Product.findAll({
-      attributes: ['category_id', [fn('COUNT', col('id')), 'count']],
-      where: { is_active: true },
+      attributes: [
+        'category_id',
+        [fn('COUNT', col('id')), 'count'],
+        [fn('MAX', col('updatedAt')), 'maxUpdatedAt']
+      ],
+      where: INDEXABLE_PRODUCT_WHERE,
       group: ['category_id'],
       raw: true
     });
 
-    const activeCatIds = new Set(
-      countsRaw
-        .filter((r) => r.category_id && Number(r.count) > 0)
-        .map((r) => String(r.category_id))
-    );
+    const activeCatIds = new Set();
+    const categoryMaxDateMap = new Map();
+    for (const row of countsRaw) {
+      if (row.category_id && Number(row.count) > 0) {
+        const catId = String(row.category_id);
+        activeCatIds.add(catId);
+        if (row.maxUpdatedAt) {
+          categoryMaxDateMap.set(catId, new Date(row.maxUpdatedAt));
+        }
+      }
+    }
 
     const allCategories = await Category.findAll({
       attributes: ['id', 'slug', 'parent_id', 'updatedAt'],
@@ -54,31 +79,39 @@ exports.getSitemapXml = async (req, res, next) => {
     });
 
     // Include parent categories that have active subcategories or direct active products
+    // and propagate MAX(updatedAt) from child products to parent categories
     const activeParentIds = new Set();
     for (const cat of allCategories) {
-      if (activeCatIds.has(String(cat.id))) {
-        activeParentIds.add(String(cat.id));
+      const catId = String(cat.id);
+      if (activeCatIds.has(catId)) {
+        activeParentIds.add(catId);
         if (cat.parent_id) {
-          activeParentIds.add(String(cat.parent_id));
+          const parentId = String(cat.parent_id);
+          activeParentIds.add(parentId);
+          const childMax = categoryMaxDateMap.get(catId);
+          const parentMax = categoryMaxDateMap.get(parentId);
+          if (childMax && (!parentMax || childMax > parentMax)) {
+            categoryMaxDateMap.set(parentId, childMax);
+          }
         }
       }
     }
 
     const categoryUrls = allCategories
       .filter((cat) => cat.slug && activeParentIds.has(String(cat.id)))
-      .map((cat) => ({
-        loc: `${baseUrl}/catalog?category_id=${encodeURIComponent(cat.slug)}`,
-        lastmod: formatLastMod(cat.updatedAt),
-        changefreq: 'daily',
-        priority: cat.parent_id ? '0.8' : '0.85'
-      }));
+      .map((cat) => {
+        const computedLastMod = categoryMaxDateMap.get(String(cat.id)) || cat.updatedAt;
+        return {
+          loc: `${baseUrl}/catalog?category_id=${encodeURIComponent(cat.slug)}`,
+          lastmod: formatLastMod(computedLastMod),
+          changefreq: 'daily',
+          priority: cat.parent_id ? '0.8' : '0.85'
+        };
+      });
 
-    // 3. Active products -> /product/:slug
+    // 3. Indexable active products (keeps stock = 0, excludes price <= 0 and internal flete items)
     const activeProducts = await Product.findAll({
-      where: {
-        is_active: true,
-        slug: { [Op.ne]: null }
-      },
+      where: INDEXABLE_PRODUCT_WHERE,
       attributes: ['slug', 'updatedAt'],
       order: [['updatedAt', 'DESC']],
       raw: true

@@ -159,3 +159,50 @@
   transform: scale(0.92);
 }
 
+/* =========================================================
+   Seasonal Store Themes (Zero-FOUC CSS Custom Properties)
+   ========================================================= */
+:root,
+[data-theme="default"] {
+  --theme-header-bg: #0F172A;
+  --theme-topbar-bg: #0F172A;
+  --theme-topbar-text: #D1D5DB;
+  --theme-topbar-icon: #9E1B26;
+  --theme-surface-bg: #0F172A;
+  --theme-header-border: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="christmas"] {
+  --theme-header-bg: #0F172A;
+  --theme-topbar-bg: #9E1B26;
+  --theme-topbar-text: #FFFFFF;
+  --theme-topbar-icon: #FFFFFF;
+  --theme-surface-bg: #0F172A;
+  --theme-header-border: rgba(255, 255, 255, 0.1);
+}
+
+.bg-theme-header {
+  background-color: var(--theme-header-bg);
+}
+
+.bg-theme-topbar {
+  background-color: var(--theme-topbar-bg);
+  color: var(--theme-topbar-text);
+}
+
+.text-theme-topbar {
+  color: var(--theme-topbar-text);
+}
+
+.text-theme-topbar-icon {
+  color: var(--theme-topbar-icon);
+}
+
+.bg-theme-surface {
+  background-color: var(--theme-surface-bg);
+}
+
+.border-theme-header {
+  border-color: var(--theme-header-border);
+}
+

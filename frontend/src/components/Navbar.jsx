@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import { useCartStore } from '../store/useCartStore';
 import { useAuthStore } from '../store/useAuthStore';
+import { useThemeStore } from '../store/useThemeStore';
+import { DEFAULT_LOGO_PATH, getThemeLogo } from '../utils/themes';
 import { WHATSAPP_NUMBER, STORE_NAME, STORE_PHONE_DISPLAY } from '../utils/whatsappMessage';
 import { trackWhatsAppClick } from '../utils/analytics';
 import axiosClient from '../api/axiosClient';
@@ -351,15 +353,23 @@ export default function Navbar() {
     }
   }, [currentCategory, displayedCategory]);
 
+  const previewTheme = useThemeStore((state) => state.previewTheme);
+  const serverTheme = useThemeStore((state) => state.serverTheme);
+  const activeLogoSrc = getThemeLogo(previewTheme || serverTheme);
   const isCheckoutRoute = location.pathname === '/checkout';
 
   if (isCheckoutRoute) {
     return (
-      <header className="sticky top-0 z-50 bg-brand-dark border-b border-white/10 shadow-sm">
+      <header className="sticky top-0 z-50 bg-theme-header border-b border-theme-header shadow-sm transition-colors duration-300">
         <div className="max-w-[1440px] mx-auto px-3 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-4 min-h-[60px] md:min-h-[72px]">
           <Link to="/" className="flex items-center justify-start shrink-0" title="Ir al Inicio - SUPERLAPTOP">
             <img
-              src="/images/logov3.png"
+              src={activeLogoSrc}
+              onError={(e) => {
+                if (!e.currentTarget.src.endsWith(DEFAULT_LOGO_PATH)) {
+                  e.currentTarget.src = DEFAULT_LOGO_PATH;
+                }
+              }}
               alt="SuperLaptop"
               className="h-9 sm:h-10 md:h-12 lg:h-14 w-auto max-w-[220px] sm:max-w-[260px] md:max-w-[300px] object-contain object-left"
             />
@@ -386,14 +396,14 @@ export default function Navbar() {
     <>
     <div className="sticky top-0 z-50">
     <header
-      className={`relative z-50 bg-brand-dark transition-all ${
-        !showSubNav ? 'shadow-md border-b border-white/10' : 'border-b border-transparent'
+      className={`relative z-50 bg-theme-header transition-all duration-300 ${
+        !showSubNav ? 'shadow-md border-b border-theme-header' : 'border-b border-transparent'
       }`}
       ref={navRef}
     >
       {/* Top Announcement Bar (Compact Single-line height h-7 sm:h-8 across all screens) */}
       <div
-        className="bg-brand-dark text-white text-[10px] sm:text-xs h-7 sm:h-8 flex items-center border-b border-white/5"
+        className="bg-theme-topbar text-white text-[10px] sm:text-xs h-7 sm:h-8 flex items-center border-b border-white/5 transition-colors duration-300"
         onMouseEnter={() => setIsTopBarHovered(true)}
         onMouseLeave={() => setIsTopBarHovered(false)}
       >
@@ -402,12 +412,12 @@ export default function Navbar() {
           <div className="sm:hidden flex items-center justify-center min-w-0 flex-1 overflow-hidden h-full">
             <div
               key={announcementIndex}
-              className="flex items-center text-gray-300 font-medium truncate animate-fade-in text-[10px]"
+              className="flex items-center text-theme-topbar font-medium truncate animate-fade-in text-[10px]"
             >
               {announcementIndex === 0 ? (
-                <Truck className="w-3.5 h-3.5 mr-1.5 text-brand-red flex-shrink-0" />
+                <Truck className="w-3.5 h-3.5 mr-1.5 text-theme-topbar-icon flex-shrink-0" />
               ) : (
-                <ShieldCheck className="w-3.5 h-3.5 mr-1.5 text-brand-red flex-shrink-0" />
+                <ShieldCheck className="w-3.5 h-3.5 mr-1.5 text-theme-topbar-icon flex-shrink-0" />
               )}
               <span className="truncate">
                 {announcementIndex === 0
@@ -420,7 +430,7 @@ export default function Navbar() {
           {/* Desktop Benefits with Subtle Slide-In & 10s Re-Entry Pulse (sm+) */}
           <div className="hidden sm:flex items-center space-x-4 min-w-0">
             <span
-              className={`flex items-center text-gray-300 font-medium whitespace-nowrap transition-all ${
+              className={`flex items-center text-theme-topbar font-medium whitespace-nowrap transition-all ${
                 !topBarEntered
                   ? 'opacity-0 -translate-x-[15px] duration-500 ease-out'
                   : topBarPulsing
@@ -428,11 +438,11 @@ export default function Navbar() {
                   : 'opacity-100 translate-x-0 duration-500 ease-out'
               }`}
             >
-              <Truck className="w-3.5 h-3.5 mr-1.5 text-brand-red flex-shrink-0" />
+              <Truck className="w-3.5 h-3.5 mr-1.5 text-theme-topbar-icon flex-shrink-0" />
               <span>Envío Express a Todo el Perú (24-48h)</span>
             </span>
             <span
-              className={`flex items-center text-gray-300 font-medium whitespace-nowrap transition-all delay-[150ms] ${
+              className={`flex items-center text-theme-topbar font-medium whitespace-nowrap transition-all delay-[150ms] ${
                 !topBarEntered
                   ? 'opacity-0 -translate-x-[15px] duration-500 ease-out'
                   : topBarPulsing
@@ -440,21 +450,21 @@ export default function Navbar() {
                   : 'opacity-100 translate-x-0 duration-500 ease-out'
               }`}
             >
-              <ShieldCheck className="w-3.5 h-3.5 mr-1.5 text-brand-red flex-shrink-0" />
+              <ShieldCheck className="w-3.5 h-3.5 mr-1.5 text-theme-topbar-icon flex-shrink-0" />
               <span>Garantía Oficial 12 meses</span>
             </span>
           </div>
 
           {/* Contact Phone & Admin (Visible only on sm+ / desktop / tablet) */}
-          <div className="hidden sm:flex items-center space-x-3 text-gray-300 text-[10px] sm:text-xs flex-shrink-0">
+          <div className="hidden sm:flex items-center space-x-3 text-theme-topbar text-[10px] sm:text-xs flex-shrink-0">
             <a
               href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hola, tengo una consulta sobre un producto en ${STORE_NAME}`)}`}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackWhatsAppClick({ source: 'navbar_header' })}
-              className="cursor-pointer transition-colors hover:text-brand-red flex items-center whitespace-nowrap"
+              className="cursor-pointer transition-colors hover:opacity-80 flex items-center whitespace-nowrap"
             >
-              <Phone className="w-3.5 h-3.5 mr-1.5 text-brand-red flex-shrink-0" />
+              <Phone className="w-3.5 h-3.5 mr-1.5 text-theme-topbar-icon flex-shrink-0" />
               <span>Atención: {STORE_PHONE_DISPLAY}</span>
             </a>
             {user?.role === 'admin' || user?.role === 'super_admin' ? (
@@ -485,7 +495,12 @@ export default function Navbar() {
         <div className="flex flex-1 md:flex-initial items-center justify-center md:justify-start min-w-0 overflow-hidden">
           <Link to="/" className="flex items-center justify-center md:justify-start max-w-full min-w-0" title="SUPERLAPTOP">
             <img
-              src="/images/logov3.png"
+              src={activeLogoSrc}
+              onError={(e) => {
+                if (!e.currentTarget.src.endsWith(DEFAULT_LOGO_PATH)) {
+                  e.currentTarget.src = DEFAULT_LOGO_PATH;
+                }
+              }}
               alt="SuperLaptop"
               className="h-9 sm:h-10 md:h-12 lg:h-14 w-auto max-w-full md:max-w-[300px] object-contain md:object-left"
             />
@@ -660,8 +675,8 @@ export default function Navbar() {
 
       {/* Navigation Sub-Bar & Centered Full-Width Mega-Menu */}
       <nav
-        className={`bg-brand-dark text-gray-200 text-xs sm:text-sm font-medium absolute top-full left-0 right-0 z-40 hidden md:block transition-all duration-[400ms] ease-in-out transform-gpu ${
-          isMenuOpen ? 'border-b border-transparent' : 'border-b border-white/10 shadow-md'
+        className={`bg-theme-surface text-gray-200 text-xs sm:text-sm font-medium absolute top-full left-0 right-0 z-40 hidden md:block transition-all duration-[400ms] ease-in-out transform-gpu ${
+          isMenuOpen ? 'border-b border-transparent' : 'border-b border-theme-header shadow-md'
         } ${
           showSubNav
             ? 'translate-y-0 opacity-100 pointer-events-auto'
@@ -722,7 +737,7 @@ export default function Navbar() {
 
         {/* FULL-WIDTH CENTERED MEGA-MENU PANEL WITH SMOOTH DROPDOWN & HEIGHT TRANSITION */}
         <div
-          className={`absolute left-0 right-0 top-full w-full bg-brand-dark text-white shadow-2xl z-50 overflow-hidden transition-[height,opacity,transform] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] transform rounded-b-md ${
+          className={`absolute left-0 right-0 top-full w-full bg-theme-surface text-white shadow-2xl z-50 overflow-hidden transition-[height,opacity,transform] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] transform rounded-b-md ${
             isMenuOpen
               ? 'opacity-100 translate-y-0 pointer-events-auto visible border-b border-white/10'
               : 'opacity-0 -translate-y-2 pointer-events-none invisible border-b-0'
@@ -776,7 +791,7 @@ export default function Navbar() {
       </nav>
     </div>
     {/* Static spacer so page content never shifts or jumps when sub-nav slides behind header */}
-    <div className="hidden md:block h-[42px] bg-brand-dark" aria-hidden="true" />
+    <div className="hidden md:block h-[42px] bg-theme-surface transition-colors duration-300" aria-hidden="true" />
     </>
   );
 }

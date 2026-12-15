@@ -1,5 +1,7 @@
 import React, { useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import axiosClient from './api/axiosClient';
 import { trackPageView } from './utils/analytics';
 import { syncCanonicalForRoute } from './utils/seo';
 import Navbar from './components/Navbar';
@@ -7,6 +9,7 @@ import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
 import ScrollToTop from './components/ScrollToTop';
 import WhatsAppButton from './components/WhatsAppButton';
+import SeasonalThemeLayer from './components/themes/SeasonalThemeLayer';
 
 import Home from './pages/Home';
 import Catalog from './pages/Catalog';
@@ -19,6 +22,7 @@ import ResetPassword from './pages/ResetPassword';
 import Profile from './pages/Profile';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminProducts from './pages/AdminProducts';
+import AdminTheme from './pages/AdminTheme';
 
 import CheckoutSuccess from './pages/CheckoutSuccess';
 import CheckoutFailure from './pages/CheckoutFailure';
@@ -28,6 +32,7 @@ import PoliciesPage from './pages/PoliciesPage';
 
 import { useAuthStore } from './store/useAuthStore';
 import { useCartStore } from './store/useCartStore';
+import { useThemeStore } from './store/useThemeStore';
 
 function ProtectedAdminRoute({ children }) {
   const user = useAuthStore((state) => state.user);
@@ -41,6 +46,32 @@ export default function App() {
   const location = useLocation();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const refreshCartQuietly = useCartStore((state) => state.refreshCartQuietly);
+  const serverTheme = useThemeStore((state) => state.serverTheme);
+  const previewTheme = useThemeStore((state) => state.previewTheme);
+  const setServerTheme = useThemeStore((state) => state.setServerTheme);
+  const clearPreview = useThemeStore((state) => state.clearPreview);
+
+  const { data: themeData } = useQuery({
+    queryKey: ['storeTheme'],
+    queryFn: async () => {
+      const res = await axiosClient.get('/settings/theme');
+      return res.data;
+    },
+    staleTime: 5 * 60 * 1000,
+    retry: 1
+  });
+
+  useEffect(() => {
+    if (themeData?.theme) {
+      setServerTheme(themeData.theme);
+    }
+  }, [themeData?.theme, setServerTheme]);
+
+  const effectiveTheme = previewTheme || serverTheme || 'default';
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', effectiveTheme);
+  }, [effectiveTheme]);
 
   // Update canonical URL / og:url & track virtual pageviews on SPA navigation
   useEffect(() => {
@@ -57,6 +88,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col justify-between bg-gray-50 text-slate-900 font-sans">
+      <SeasonalThemeLayer theme={effectiveTheme} />
       <ScrollToTop />
       <Navbar />
       <CartDrawer />
@@ -97,11 +129,31 @@ export default function App() {
               </ProtectedAdminRoute>
             }
           />
+          <Route
+            path="/admin/theme"
+            element={
+              <ProtectedAdminRoute>
+                <AdminTheme />
+              </ProtectedAdminRoute>
+            }
+          />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
 
       <WhatsAppButton />
+      {previewTheme && (
+        <div className="fixed bottom-4 left-4 z-50 bg-slate-900/95 text-white text-xs px-3.5 py-2 rounded-full shadow-lg border border-white/15 flex items-center gap-2.5">
+          <span>Vista previa: <strong className="uppercase">{previewTheme}</strong></span>
+          <button
+            type="button"
+            onClick={clearPreview}
+            className="text-amber-300 hover:text-amber-200 font-semibold underline cursor-pointer"
+          >
+            Salir
+          </button>
+        </div>
+      )}
       <Footer />
     </div>
   );

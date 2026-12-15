@@ -13,6 +13,8 @@ router.get('/orders/:id', adminController.getAdminOrderDetail);
 router.put('/users/:id/role', requireRole('super_admin'), adminController.updateUserRole);
 router.get('/settings/markup', adminController.getMarkupSetting);
 router.put('/settings/markup', adminController.updateMarkupSetting);
+router.get('/settings/theme', adminController.getThemeSetting);
+router.put('/settings/theme', adminController.updateThemeSetting);
 router.post('/sync-cuadrado', adminController.syncCuadradoCatalog);
 router.patch('/orders/:id/invoice', adminController.updateOrderInvoice);
 

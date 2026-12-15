@@ -2,10 +2,16 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Truck, CreditCard, RefreshCw, Mail, Phone, MapPin, BookOpen } from 'lucide-react';
 import PaymentBadges from './PaymentBadges';
+import { useThemeStore } from '../store/useThemeStore';
+import { DEFAULT_LOGO_PATH, getThemeLogo } from '../utils/themes';
 
 export default function Footer() {
+  const previewTheme = useThemeStore((state) => state.previewTheme);
+  const serverTheme = useThemeStore((state) => state.serverTheme);
+  const activeLogoSrc = getThemeLogo(previewTheme || serverTheme);
+
   return (
-    <footer className="bg-brand-dark text-gray-300 border-t border-gray-800 pt-12 pb-8">
+    <footer className="bg-theme-header text-gray-300 border-t border-theme-header pt-12 pb-8 transition-colors duration-300">
       {/* Features Bar */}
       <div className="max-w-[1440px] mx-auto px-4 pb-10 border-b border-gray-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <div className="flex items-center space-x-3.5 bg-gray-900/60 p-4 rounded-xl border border-gray-800/80 hover:border-gray-700/80 transition-all duration-200">
@@ -52,7 +58,12 @@ export default function Footer() {
         <div>
           <Link to="/" className="inline-block mb-4" title="SUPERLAPTOP">
             <img
-              src="/images/logov3.png"
+              src={activeLogoSrc}
+              onError={(e) => {
+                if (!e.currentTarget.src.endsWith(DEFAULT_LOGO_PATH)) {
+                  e.currentTarget.src = DEFAULT_LOGO_PATH;
+                }
+              }}
               alt="SuperLaptop"
               className="h-10 md:h-12 w-auto object-contain"
             />

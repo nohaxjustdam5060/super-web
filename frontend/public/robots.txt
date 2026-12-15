@@ -4,6 +4,7 @@ Allow: /api/sitemap.xml
 Allow: /api/products
 Allow: /api/categories
 Allow: /api/brands
+Allow: /api/settings/theme
 Disallow: /api/
 Disallow: /admin
 Disallow: /checkout

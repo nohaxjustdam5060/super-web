@@ -5,7 +5,7 @@ import {
   LayoutDashboard, ShoppingCart, Users, AlertTriangle, DollarSign, Package, 
   ShieldCheck, CheckCircle2, Clock, FileText, Building2, CreditCard, 
   ExternalLink, Filter, Truck, Eye, X, Printer, User, MapPin, Calendar,
-  ChevronLeft, ChevronRight, RotateCcw, Percent, Save, RefreshCw
+  ChevronLeft, ChevronRight, RotateCcw, Percent, Save, RefreshCw, Palette
 } from 'lucide-react';
 import axiosClient from '../api/axiosClient';
 import OrderDetailsModal from '../components/OrderDetailsModal';
@@ -341,15 +341,26 @@ export default function AdminDashboard() {
   return (
     <div className="max-w-[1440px] mx-auto px-4 py-8 space-y-8">
       {/* Header Bar */}
-      <div className="bg-brand-dark text-white p-6 rounded-3xl border border-slate-800 shadow-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="border-b border-gray-200 pb-6 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
         <div>
-          <span className="text-brand-red-accent font-semibold text-xs uppercase tracking-widest">[ PANEL ADMINISTRATIVO SUPER ]</span>
-          <h1 className="text-2xl font-semibold mt-1">Dashboard & Gestión de Pedidos</h1>
+          <span className="text-gray-500 font-semibold text-[11px] uppercase tracking-[0.18em]">
+            [ PANEL ADMINISTRATIVO SUPER ]
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-gray-900 mt-1">
+            Dashboard & Gestión de Pedidos
+          </h1>
         </div>
-        <div className="flex space-x-3 text-xs font-medium w-full sm:w-auto">
+        <div className="flex flex-wrap sm:flex-nowrap gap-2.5 text-xs font-medium w-full sm:w-auto">
+          <Link
+            to="/admin/theme"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white hover:bg-gray-50 text-gray-900 font-semibold text-xs px-4 py-2.5 rounded-lg border border-gray-300 transition-colors cursor-pointer"
+          >
+            <Palette className="w-4 h-4 text-gray-900" />
+            <span>Tema</span>
+          </Link>
           <Link
             to="/admin/products"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-brand-red hover:bg-brand-red-hover text-white font-semibold text-xs px-5 py-3 rounded-2xl shadow-lg transition-transform active:scale-95 cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gray-900 hover:bg-gray-800 text-white font-semibold text-xs px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
           >
             <Package className="w-4 h-4" />
             <span>Gestionar Productos</span>
@@ -357,63 +368,58 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-emerald-600">
-            <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">Ventas Totales</span>
-            <DollarSign className="w-6 h-6 bg-emerald-50 p-1 rounded-lg" />
+      {/* Metric Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-gray-200 border-b border-gray-200 pb-6">
+        <div className="py-3 sm:py-1 sm:pr-6 space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Ventas Totales</span>
+            <DollarSign className="w-4 h-4 text-gray-900" />
           </div>
-          <p className="text-3xl font-semibold text-gray-900">S/ {metrics?.totalRevenue || '0.00'}</p>
+          <p className="text-3xl font-semibold tracking-tight text-gray-900">S/ {metrics?.totalRevenue || '0.00'}</p>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-brand-blue">
-            <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">Órdenes Generadas</span>
-            <ShoppingCart className="w-6 h-6 bg-blue-50 p-1 rounded-lg" />
+        <div className="py-3 sm:py-1 sm:px-6 space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Órdenes Generadas</span>
+            <ShoppingCart className="w-4 h-4 text-gray-900" />
           </div>
-          <p className="text-3xl font-semibold text-gray-900">{metrics?.ordersCount || 0}</p>
+          <p className="text-3xl font-semibold tracking-tight text-gray-900">{metrics?.ordersCount || 0}</p>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-indigo-600">
-            <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">Clientes Registrados</span>
-            <Users className="w-6 h-6 bg-indigo-50 p-1 rounded-lg" />
+        <div className="py-3 sm:py-1 sm:px-6 space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Clientes Registrados</span>
+            <Users className="w-4 h-4 text-gray-900" />
           </div>
-          <p className="text-3xl font-semibold text-gray-900">{metrics?.totalUsers || 0}</p>
+          <p className="text-3xl font-semibold tracking-tight text-gray-900">{metrics?.totalUsers || 0}</p>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-amber-500">
-            <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">Alerta Stock Bajo</span>
-            <AlertTriangle className="w-6 h-6 bg-amber-50 p-1 rounded-lg" />
+        <div className="py-3 sm:py-1 sm:pl-6 space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Alerta Stock Bajo</span>
+            <AlertTriangle className="w-4 h-4 text-gray-900" />
           </div>
-          <p className="text-3xl font-semibold text-amber-600">{metrics?.lowStockProducts || 0}</p>
+          <p className="text-3xl font-semibold tracking-tight text-gray-900">{metrics?.lowStockProducts || 0}</p>
         </div>
       </div>
 
       {/* CUADRADO PRICING & MARKUP CONFIGURATION */}
-      <div className="bg-white rounded-3xl border border-gray-200 shadow-sm p-6 space-y-4">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-gray-100 pb-4">
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-brand-red/10 text-brand-red flex items-center justify-center shrink-0">
-              <Percent className="w-5 h-5" />
-            </div>
+      <div className="border-b border-gray-200 pb-8 space-y-4">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div className="flex items-center gap-3">
+            <Percent className="w-5 h-5 text-gray-900 shrink-0" />
             <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-semibold text-gray-900 text-lg">
-                  Margen Comercial sobre Precios de ERP
-                </h3>
-                
-              </div>
+              <h3 className="font-semibold text-gray-900 text-base">
+                Margen Comercial sobre Precios de ERP
+              </h3>
               <p className="text-xs text-gray-500 mt-0.5">
                 Incremento automático sobre el precio mayorista. Los precios se redondean hacia arriba
               </p>
             </div>
           </div>
 
-          <form onSubmit={handleSaveMarkup} className="flex flex-wrap items-center gap-3 w-full md:w-auto">
-            <div className="flex items-center bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 focus-within:ring-2 focus-within:ring-brand-red">
+          <form onSubmit={handleSaveMarkup} className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
+            <div className="flex items-center bg-white border border-gray-300 rounded-lg px-3 py-2 focus-within:ring-1 focus-within:ring-gray-900 focus-within:border-gray-900">
               <span className="text-xs font-medium text-gray-500 mr-2">Margen:</span>
               <input
                 type="number"
@@ -432,7 +438,7 @@ export default function AdminDashboard() {
             <button
               type="submit"
               disabled={savingMarkup || markupLoading}
-              className="inline-flex items-center justify-center gap-2 bg-brand-dark hover:bg-slate-800 text-white font-semibold text-xs px-5 py-2.5 rounded-xl shadow-sm transition-transform active:scale-95 disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 bg-gray-900 hover:bg-gray-800 text-white font-semibold text-xs px-4 py-2.5 rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
             >
               {savingMarkup ? (
                 <>
@@ -441,7 +447,7 @@ export default function AdminDashboard() {
                 </>
               ) : (
                 <>
-                  <Save className="w-3.5 h-3.5 text-brand-red-accent" />
+                  <Save className="w-3.5 h-3.5" />
                   <span>Guardar y Recalcular</span>
                 </>
               )}
@@ -450,7 +456,7 @@ export default function AdminDashboard() {
         </div>
 
         {markupSuccessMsg && (
-          <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold rounded-xl flex items-center gap-2">
+          <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold rounded-lg flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>{markupSuccessMsg}</span>
           </div>
@@ -458,19 +464,19 @@ export default function AdminDashboard() {
       </div>
 
       {/* Orders Management Table */}
-      <div ref={tableRef} className="bg-white rounded-3xl border border-gray-200 shadow-sm p-6 space-y-4">
-        <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 border-b border-gray-100 pb-4">
+      <div ref={tableRef} className="pt-6 space-y-5">
+        <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
           <div>
             <h3 className="font-semibold text-gray-900 text-lg flex items-center">
-              <ShoppingCart className="w-5 h-5 mr-2 text-brand-red" /> Gestión de Pedidos & Verificación de Pagos
+              <ShoppingCart className="w-4 h-4 mr-2 text-gray-900" /> Gestión de Pedidos & Verificación de Pagos
             </h3>
-            <p className="text-xs text-gray-500">Revisa órdenes recibidas, datos de envío, comprobantes y valida transferencias bancarias</p>
+            <p className="text-xs text-gray-500 mt-0.5">Revisa órdenes recibidas, datos de envío, comprobantes y valida transferencias bancarias</p>
           </div>
           
-          <div className="flex flex-wrap items-center gap-2.5 w-full xl:w-auto justify-start xl:justify-end">
+          <div className="flex flex-wrap items-center gap-2 w-full xl:w-auto justify-start xl:justify-end">
             {/* Shipping Filter */}
-            <div className="flex items-center space-x-1.5 bg-gray-50 border border-gray-300 rounded-xl px-2.5 py-1.5 focus-within:ring-2 focus-within:ring-brand-blue">
-              <Truck className="w-3.5 h-3.5 text-gray-500 flex-shrink-0" />
+            <div className="flex items-center space-x-1.5 bg-white border border-gray-300 rounded-lg px-2.5 py-1.5 focus-within:border-gray-900">
+              <Truck className="w-3.5 h-3.5 text-gray-600 flex-shrink-0" />
               <select
                 value={shippingFilter}
                 onChange={handleShippingFilterChange}
@@ -485,8 +491,8 @@ export default function AdminDashboard() {
             </div>
 
             {/* Payment Method Filter */}
-            <div className="flex items-center space-x-1.5 bg-gray-50 border border-gray-300 rounded-xl px-2.5 py-1.5 focus-within:ring-2 focus-within:ring-brand-blue">
-              <CreditCard className="w-3.5 h-3.5 text-gray-500 flex-shrink-0" />
+            <div className="flex items-center space-x-1.5 bg-white border border-gray-300 rounded-lg px-2.5 py-1.5 focus-within:border-gray-900">
+              <CreditCard className="w-3.5 h-3.5 text-gray-600 flex-shrink-0" />
               <select
                 value={paymentMethodFilter}
                 onChange={handlePaymentMethodFilterChange}
@@ -502,8 +508,8 @@ export default function AdminDashboard() {
             </div>
 
             {/* Date Preset Filter */}
-            <div className="flex items-center space-x-1.5 bg-gray-50 border border-gray-300 rounded-xl px-2.5 py-1.5 focus-within:ring-2 focus-within:ring-brand-blue">
-              <Calendar className="w-3.5 h-3.5 text-gray-500 flex-shrink-0" />
+            <div className="flex items-center space-x-1.5 bg-white border border-gray-300 rounded-lg px-2.5 py-1.5 focus-within:border-gray-900">
+              <Calendar className="w-3.5 h-3.5 text-gray-600 flex-shrink-0" />
               <select
                 value={datePreset}
                 onChange={handleDatePresetChange}
@@ -520,14 +526,14 @@ export default function AdminDashboard() {
 
             {/* Custom Date Inputs */}
             {datePreset === 'custom' && (
-              <div className="flex items-center gap-2 bg-gray-50 border border-gray-300 rounded-xl px-2.5 py-1 text-xs">
+              <div className="flex items-center gap-2 bg-white border border-gray-300 rounded-lg px-2.5 py-1 text-xs">
                 <label className="flex items-center gap-1.5 cursor-pointer">
                   <span className="text-xs font-semibold text-gray-500 select-none">Desde:</span>
                   <input
                     type="date"
                     value={startDate}
                     onChange={handleStartDateChange}
-                    className="bg-white border border-gray-200 text-gray-800 text-xs font-semibold rounded-lg px-2 py-1 focus:ring-1 focus:ring-brand-blue outline-none cursor-pointer"
+                    className="bg-white border border-gray-200 text-gray-800 text-xs font-semibold rounded-md px-2 py-1 focus:ring-1 focus:ring-gray-900 outline-none cursor-pointer"
                     title="Fecha de inicio (Desde)"
                   />
                 </label>
@@ -538,7 +544,7 @@ export default function AdminDashboard() {
                     type="date"
                     value={endDate}
                     onChange={handleEndDateChange}
-                    className="bg-white border border-gray-200 text-gray-800 text-xs font-semibold rounded-lg px-2 py-1 focus:ring-1 focus:ring-brand-blue outline-none cursor-pointer"
+                    className="bg-white border border-gray-200 text-gray-800 text-xs font-semibold rounded-md px-2 py-1 focus:ring-1 focus:ring-gray-900 outline-none cursor-pointer"
                     title="Fecha de fin (Hasta)"
                   />
                 </label>
@@ -550,7 +556,7 @@ export default function AdminDashboard() {
               <button
                 type="button"
                 onClick={handleClearFilters}
-                className="inline-flex items-center gap-1 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-medium px-2.5 py-1.5 rounded-xl border border-red-200 transition-colors cursor-pointer active:scale-95"
+                className="inline-flex items-center gap-1 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-red-200 transition-colors cursor-pointer"
                 title="Limpiar todos los filtros"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -558,16 +564,16 @@ export default function AdminDashboard() {
               </button>
             )}
             
-            <span className="text-xs font-semibold text-brand-blue bg-blue-50 px-3 py-1.5 rounded-full border border-blue-100 whitespace-nowrap">
+            <span className="text-xs font-semibold text-gray-700 bg-gray-100 px-3 py-1.5 rounded-lg border border-gray-200 whitespace-nowrap">
               Total: {totalOrdersCount} órdenes
             </span>
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto bg-white border-y border-gray-200">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="bg-gray-50 border-b border-gray-200 font-semibold text-gray-400 uppercase tracking-wider text-[11px]">
+              <tr className="border-b border-gray-300 font-semibold text-gray-900 uppercase tracking-wider text-[11px] bg-gray-200/80">
                 <th className="p-3 whitespace-nowrap">N° Orden</th>
                 <th className="p-3 whitespace-nowrap">Fecha y Hora</th>
                 <th className="p-3 whitespace-nowrap">Cliente</th>
@@ -768,14 +774,14 @@ export default function AdminDashboard() {
         </div>
 
         {/* Pagination Footer Controls */}
-        <div className="bg-gray-50/80 p-4 rounded-2xl border border-gray-200 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-semibold text-gray-600">
+        <div className="pt-2 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-semibold text-gray-600">
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center space-x-2">
               <span>Mostrar:</span>
               <select
                 value={limit}
                 onChange={handleLimitChange}
-                className="bg-white border border-gray-300 rounded-xl px-2.5 py-1 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-blue cursor-pointer"
+                className="bg-white border border-gray-300 rounded-lg px-2.5 py-1 text-xs font-medium focus:outline-none focus:border-gray-900 cursor-pointer"
               >
                 <option value={10}>10 por pág.</option>
                 <option value={20}>20 por pág.</option>
@@ -794,7 +800,7 @@ export default function AdminDashboard() {
                 type="button"
                 onClick={() => handlePageChange(Math.max(1, currentPage - 1))}
                 disabled={currentPage === 1}
-                className="px-3 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed font-medium transition-all cursor-pointer flex items-center"
+                className="px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed font-medium transition-all cursor-pointer flex items-center"
               >
                 <ChevronLeft className="w-4 h-4 mr-0.5" />
                 <span>Anterior</span>
@@ -806,12 +812,12 @@ export default function AdminDashboard() {
                   type="button"
                   onClick={() => typeof p === 'number' && handlePageChange(p)}
                   disabled={p === '...'}
-                  className={`w-8 h-8 rounded-xl font-semibold transition-all flex items-center justify-center cursor-pointer ${
+                  className={`w-8 h-8 rounded-lg font-semibold transition-all flex items-center justify-center cursor-pointer ${
                     p === currentPage
-                      ? 'bg-brand-red text-white shadow-md'
+                      ? 'bg-gray-900 text-white'
                       : p === '...'
                       ? 'bg-transparent text-gray-400 cursor-default'
-                      : 'bg-white text-gray-700 hover:bg-gray-200 border border-gray-200'
+                      : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200'
                   }`}
                 >
                   {p}
@@ -822,7 +828,7 @@ export default function AdminDashboard() {
                 type="button"
                 onClick={() => handlePageChange(Math.min(totalPages, currentPage + 1))}
                 disabled={currentPage === totalPages}
-                className="px-3 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed font-medium transition-all cursor-pointer flex items-center"
+                className="px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed font-medium transition-all cursor-pointer flex items-center"
               >
                 <span>Siguiente</span>
                 <ChevronRight className="w-4 h-4 ml-0.5" />
@@ -833,13 +839,13 @@ export default function AdminDashboard() {
       </div>
 
       {/* Low Stock Alert List */}
-      <div className="bg-white p-6 rounded-3xl border border-gray-200 shadow-sm space-y-4">
-        <h3 className="font-semibold text-gray-900 text-base text-amber-600 flex items-center">
-          <AlertTriangle className="w-4 h-4 mr-2" /> Productos con Stock Crítico
+      <div className="border-t border-gray-200 pt-6 space-y-4">
+        <h3 className="font-semibold text-gray-900 text-base flex items-center">
+          <AlertTriangle className="w-4 h-4 mr-2 text-gray-900" /> Productos con Stock Crítico
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
           {lowStock.map((prod) => (
-            <div key={prod.id} className="p-3 bg-amber-50/50 rounded-2xl flex justify-between items-center border border-amber-100">
+            <div key={prod.id} className="p-3 bg-white rounded-lg flex justify-between items-center border border-gray-200">
               <div>
                 <p className="font-medium text-gray-900 line-clamp-1">{prod.name}</p>
                 <p className="text-gray-500">SKU: {prod.sku}</p>

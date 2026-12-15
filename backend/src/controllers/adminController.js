@@ -437,3 +437,66 @@ exports.updateMarkupSetting = async (req, res, next) => {
     next(error);
   }
 };
+
+exports.getThemeSetting = async (req, res, next) => {
+  try {
+    const { THEME_SETTING_KEY, normalizeTheme } = require('./settingsController');
+    const setting = await SystemSetting.findOne({ where: { key: THEME_SETTING_KEY } });
+    return res.json({
+      success: true,
+      theme: normalizeTheme(setting?.value)
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+exports.updateThemeSetting = async (req, res, next) => {
+  try {
+    const {
+      ALLOWED_THEMES,
+      THEME_SETTING_KEY,
+      invalidateThemeCache
+    } = require('./settingsController');
+
+    const requestedTheme = String(req.body?.theme || '').trim();
+    if (!ALLOWED_THEMES.includes(requestedTheme)) {
+      return res.status(400).json({
+        success: false,
+        message: `Tema no válido. Opciones permitidas: ${ALLOWED_THEMES.join(', ')}.`
+      });
+    }
+
+    const [setting] = await SystemSetting.findOrCreate({
+      where: { key: THEME_SETTING_KEY },
+      defaults: {
+        key: THEME_SETTING_KEY,
+        value: requestedTheme,
+        description: 'Tema estacional activo de la tienda'
+      }
+    });
+
+    setting.value = requestedTheme;
+    await setting.save();
+
+    invalidateThemeCache();
+
+    await AuditLog.create({
+      user_id: req.user.id,
+      action: 'UPDATE_STORE_THEME',
+      entity: 'SystemSetting',
+      entity_id: setting.id,
+      details: { theme: requestedTheme }
+    });
+
+    return res.json({
+      success: true,
+      message: requestedTheme === 'christmas'
+        ? 'Tema Navidad activado para toda la tienda.'
+        : 'Tema Estándar restaurado para toda la tienda.',
+      theme: requestedTheme
+    });
+  } catch (error) {
+    next(error);
+  }
+};
