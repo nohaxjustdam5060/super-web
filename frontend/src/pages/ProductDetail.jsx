@@ -252,89 +252,6 @@ export default function ProductDetail() {
     return specs;
   }, [product]);
 
-  const handlePrevImage = () => {
-    if (imagesList.length <= 1) return;
-    setCurrentImageIndex((prev) => (prev - 1 + imagesList.length) % imagesList.length);
-  };
-
-  const handleNextImage = () => {
-    if (imagesList.length <= 1) return;
-    setCurrentImageIndex((prev) => (prev + 1) % imagesList.length);
-  };
-
-  if (loading) {
-    return <ProductDetailSkeleton />;
-  }
-
-  if (!product) {
-    return (
-      <div className="max-w-[1440px] mx-auto px-4 py-16 text-center space-y-4">
-        <h2 className="text-2xl font-semibold text-gray-900">Producto no encontrado</h2>
-        <Link to="/catalog" className="text-brand-red font-medium hover:underline">Volver al Catálogo</Link>
-      </div>
-    );
-  }
-
-  const price = Number(product.price) || 0;
-  const isPriceValid = price > 0;
-  const previousPrice = Number(product.previous_price) || 0;
-  const hasVisualOffer = Boolean(previousPrice && previousPrice > price);
-  const discountPercent = hasVisualOffer ? Math.round(((previousPrice - price) / previousPrice) * 100) : 0;
-  const stockCount = product.available_stock !== undefined
-    ? Number(product.available_stock)
-    : Math.max(0, Number(product.stock || 0) - Number(product.reserved_stock || 0));
-  const isAvailable = stockCount > 0;
-  const canPurchase = isAvailable && isPriceValid;
-
-  // Stock Urgency Bar Data (Cálculo derivado directo)
-  const stockBarInfo = (() => {
-    const MAX_STOCK_REF = 15;
-    if (stockCount <= 0) {
-      return {
-        text: '● Agotado - Sin unidades disponibles',
-        textColor: 'text-red-700',
-        barColor: 'bg-red-600',
-        percent: 0
-      };
-    }
-    if (stockCount <= 2) {
-      return {
-        text: `● ${stockCount} disponibles - ¡Aprovecha! solo ${stockCount === 1 ? 'queda 1 unidad' : 'quedan 2 unidades'}`,
-        textColor: 'text-red-700',
-        barColor: 'bg-red-600',
-        percent: Math.min(100, Math.max(12, Math.round((stockCount / MAX_STOCK_REF) * 100)))
-      };
-    }
-    if (stockCount <= 5) {
-      return {
-        text: `● ${stockCount} disponibles - ¡Aprovecha! solo quedan pocos en stock`,
-        textColor: 'text-amber-600',
-        barColor: 'bg-amber-500',
-        percent: Math.min(100, Math.max(20, Math.round((stockCount / MAX_STOCK_REF) * 100)))
-      };
-    }
-    return {
-      text: `● ${stockCount} disponibles - Aprovecha este producto antes de que se acabe`,
-      textColor: 'text-emerald-700',
-      barColor: 'bg-emerald-600',
-      percent: Math.min(100, Math.max(30, Math.round((stockCount / MAX_STOCK_REF) * 100)))
-    };
-  })();
-
-  const formatPriceWithSup = (amount, colorClass = "text-gray-900") => {
-    const num = Number(amount) || 0;
-    const intPart = Math.floor(num);
-    const decPart = (num % 1).toFixed(2).slice(2);
-    return (
-      <span className={`inline-flex items-baseline font-semibold ${colorClass}`}>
-        <span>S/ {intPart.toLocaleString('es-PE')}</span>
-        <sup className="text-xs sm:text-sm ml-0.5 font-medium leading-none">{decPart}</sup>
-      </span>
-    );
-  };
-
-  const highlightedSpecs = specsData.filter(s => s.highlight);
-
   // Compose rich 60-90 word product description for SEO & shoppers when ERP description is absent/short
   const productDescriptionText = useMemo(() => {
     if (!product) return '';
@@ -455,6 +372,89 @@ export default function ProductDetail() {
       removeJsonLd('ld-breadcrumb');
     };
   }, [product, imagesList, productDescriptionText, slug]);
+
+  const handlePrevImage = () => {
+    if (imagesList.length <= 1) return;
+    setCurrentImageIndex((prev) => (prev - 1 + imagesList.length) % imagesList.length);
+  };
+
+  const handleNextImage = () => {
+    if (imagesList.length <= 1) return;
+    setCurrentImageIndex((prev) => (prev + 1) % imagesList.length);
+  };
+
+  if (loading) {
+    return <ProductDetailSkeleton />;
+  }
+
+  if (!product) {
+    return (
+      <div className="max-w-[1440px] mx-auto px-4 py-16 text-center space-y-4">
+        <h2 className="text-2xl font-semibold text-gray-900">Producto no encontrado</h2>
+        <Link to="/catalog" className="text-brand-red font-medium hover:underline">Volver al Catálogo</Link>
+      </div>
+    );
+  }
+
+  const price = Number(product.price) || 0;
+  const isPriceValid = price > 0;
+  const previousPrice = Number(product.previous_price) || 0;
+  const hasVisualOffer = Boolean(previousPrice && previousPrice > price);
+  const discountPercent = hasVisualOffer ? Math.round(((previousPrice - price) / previousPrice) * 100) : 0;
+  const stockCount = product.available_stock !== undefined
+    ? Number(product.available_stock)
+    : Math.max(0, Number(product.stock || 0) - Number(product.reserved_stock || 0));
+  const isAvailable = stockCount > 0;
+  const canPurchase = isAvailable && isPriceValid;
+
+  // Stock Urgency Bar Data (Cálculo derivado directo)
+  const stockBarInfo = (() => {
+    const MAX_STOCK_REF = 15;
+    if (stockCount <= 0) {
+      return {
+        text: '● Agotado - Sin unidades disponibles',
+        textColor: 'text-red-700',
+        barColor: 'bg-red-600',
+        percent: 0
+      };
+    }
+    if (stockCount <= 2) {
+      return {
+        text: `● ${stockCount} disponibles - ¡Aprovecha! solo ${stockCount === 1 ? 'queda 1 unidad' : 'quedan 2 unidades'}`,
+        textColor: 'text-red-700',
+        barColor: 'bg-red-600',
+        percent: Math.min(100, Math.max(12, Math.round((stockCount / MAX_STOCK_REF) * 100)))
+      };
+    }
+    if (stockCount <= 5) {
+      return {
+        text: `● ${stockCount} disponibles - ¡Aprovecha! solo quedan pocos en stock`,
+        textColor: 'text-amber-600',
+        barColor: 'bg-amber-500',
+        percent: Math.min(100, Math.max(20, Math.round((stockCount / MAX_STOCK_REF) * 100)))
+      };
+    }
+    return {
+      text: `● ${stockCount} disponibles - Aprovecha este producto antes de que se acabe`,
+      textColor: 'text-emerald-700',
+      barColor: 'bg-emerald-600',
+      percent: Math.min(100, Math.max(30, Math.round((stockCount / MAX_STOCK_REF) * 100)))
+    };
+  })();
+
+  const formatPriceWithSup = (amount, colorClass = "text-gray-900") => {
+    const num = Number(amount) || 0;
+    const intPart = Math.floor(num);
+    const decPart = (num % 1).toFixed(2).slice(2);
+    return (
+      <span className={`inline-flex items-baseline font-semibold ${colorClass}`}>
+        <span>S/ {intPart.toLocaleString('es-PE')}</span>
+        <sup className="text-xs sm:text-sm ml-0.5 font-medium leading-none">{decPart}</sup>
+      </span>
+    );
+  };
+
+  const highlightedSpecs = specsData.filter(s => s.highlight);
 
   return (
     <div className="max-w-[1440px] mx-auto px-4 py-8 space-y-10">
