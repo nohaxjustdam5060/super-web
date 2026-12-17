@@ -161,25 +161,29 @@ export default function AdminProducts() {
   return (
     <div className="max-w-[1440px] mx-auto px-4 py-8 space-y-6">
       {/* Header Bar */}
-      <div className="bg-brand-dark text-white p-6 rounded-3xl border border-slate-800 shadow-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="border-b border-gray-200 pb-6 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
         <div>
-          <span className="text-brand-red-accent font-semibold text-xs uppercase tracking-widest">[ PANEL ADMINISTRATIVO SUPER ]</span>
-          <h1 className="text-2xl font-semibold mt-1 flex items-center">
-            <Package className="w-6 h-6 mr-2 text-brand-red" /> Gestión de Productos e Inventario
+          <span className="text-gray-500 font-semibold text-[11px] uppercase tracking-[0.18em]">
+            [ PANEL ADMINISTRATIVO SUPER ]
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-gray-900 mt-1">
+            Gestión de Productos e Inventario
           </h1>
-          <p className="text-xs text-gray-400 mt-0.5">Administración de catálogo, edición de precios y control de visibilidad</p>
+          <p className="text-xs text-gray-500 mt-1">
+            Administración de catálogo, edición de precios y control de visibilidad
+          </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full sm:w-auto">
           <Link
             to="/admin"
-            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 font-semibold text-xs px-5 py-3 rounded-2xl transition-all active:scale-95 shadow-md cursor-pointer"
+            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-white hover:bg-gray-50 text-gray-900 border border-gray-300 font-semibold text-xs px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
           >
-            <LayoutDashboard className="w-4 h-4 text-brand-red-accent" />
+            <LayoutDashboard className="w-4 h-4 text-gray-900" />
             <span>Volver al Dashboard</span>
           </Link>
           <button
             onClick={openCreateModal}
-            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 bg-brand-red hover:bg-brand-red-hover text-white font-semibold text-xs px-5 py-3 rounded-2xl shadow-lg transition-transform active:scale-95 cursor-pointer"
+            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 bg-gray-900 hover:bg-gray-800 text-white font-semibold text-xs px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Nuevo Producto</span>
@@ -188,35 +192,35 @@ export default function AdminProducts() {
       </div>
 
       {/* Status Filter Tabs & Search Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 pt-1">
         {/* Status Tabs */}
         <div className="flex flex-wrap gap-2">
           <button
             onClick={() => handleStatusFilterChange('all')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+            className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer border ${
               statusFilter === 'all'
-                ? 'bg-slate-900 text-white shadow-sm'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                ? 'bg-gray-900 text-white border-gray-900'
+                : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
             }`}
           >
             Todos ({statusCounts.all})
           </button>
           <button
             onClick={() => handleStatusFilterChange('active')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+            className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer border ${
               statusFilter === 'active'
-                ? 'bg-emerald-600 text-white shadow-sm'
-                : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                ? 'bg-emerald-600 text-white border-emerald-600'
+                : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
             }`}
           >
             Solo Activos ({statusCounts.active})
           </button>
           <button
             onClick={() => handleStatusFilterChange('inactive')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+            className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer border ${
               statusFilter === 'inactive'
-                ? 'bg-slate-600 text-white shadow-sm'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                ? 'bg-slate-700 text-white border-slate-700'
+                : 'bg-white text-slate-600 border-gray-300 hover:bg-gray-50'
             }`}
           >
             Solo Inactivos ({statusCounts.inactive})
@@ -230,17 +234,17 @@ export default function AdminProducts() {
             placeholder="Buscar por nombre o SKU..."
             value={searchQuery}
             onChange={handleSearchChange}
-            className="w-full bg-gray-100 border border-gray-300 rounded-xl py-2 px-3 pl-9 text-xs focus:outline-none focus:ring-2 focus:ring-brand-red focus:bg-white transition-all"
+            className="w-full bg-white border border-gray-300 rounded-lg py-2 px-3 pl-9 text-xs focus:outline-none focus:border-gray-900 transition-colors"
           />
           <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
         </div>
       </div>
 
       {/* Products Table */}
-      <div className="bg-white rounded-3xl border border-gray-200 shadow-sm overflow-x-auto">
+      <div className="bg-white border-y border-gray-200 overflow-x-auto">
         <table className="w-full text-left text-xs border-collapse">
           <thead>
-            <tr className="bg-gray-50/80 border-b border-gray-200 font-semibold text-gray-400 uppercase tracking-wider text-[11px]">
+            <tr className="border-b border-gray-300 font-semibold text-gray-900 uppercase tracking-wider text-[11px] bg-gray-200/80">
               <th className="p-4 whitespace-nowrap">Producto</th>
               <th className="p-4 whitespace-nowrap">SKU</th>
               <th className="p-4 whitespace-nowrap">Categoría / Subcategoría</th>
@@ -314,7 +318,7 @@ export default function AdminProducts() {
                     {/* Edit Button */}
                     <button
                       onClick={() => openEditModal(p)}
-                      className="bg-brand-blue/10 hover:bg-brand-blue/20 text-brand-blue border border-brand-blue/20 font-medium px-3 py-1.5 rounded-xl text-xs inline-flex items-center space-x-1 transition-colors whitespace-nowrap"
+                      className="bg-brand-blue/10 hover:bg-brand-blue/20 text-brand-blue border border-brand-blue/20 font-medium px-3 py-1.5 rounded-lg text-xs inline-flex items-center space-x-1 transition-colors whitespace-nowrap"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                       <span>Editar</span>
@@ -329,14 +333,14 @@ export default function AdminProducts() {
       </div>
 
       {/* Pagination Footer Controls */}
-      <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-semibold text-gray-600">
+      <div className="pt-2 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-semibold text-gray-600">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center space-x-2">
             <span>Mostrar:</span>
             <select
               value={itemsPerPage}
               onChange={handleItemsPerPageChange}
-              className="bg-gray-100 border border-gray-300 rounded-xl px-2.5 py-1 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-red cursor-pointer"
+              className="bg-white border border-gray-300 rounded-lg px-2.5 py-1 text-xs font-medium focus:outline-none focus:border-gray-900 cursor-pointer"
             >
               <option value={10}>10 por pág.</option>
               <option value={20}>20 por pág.</option>
@@ -354,7 +358,7 @@ export default function AdminProducts() {
             <button
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={currentPage === 1}
-              className="px-3 py-1.5 rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed font-medium transition-all cursor-pointer flex items-center"
+              className="px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed font-medium transition-all cursor-pointer flex items-center"
             >
               <ChevronLeft className="w-4 h-4 mr-0.5" />
               <span>Anterior</span>
@@ -365,12 +369,12 @@ export default function AdminProducts() {
                 key={idx}
                 onClick={() => typeof page === 'number' && setCurrentPage(page)}
                 disabled={page === '...'}
-                className={`w-8 h-8 rounded-xl font-semibold transition-all flex items-center justify-center cursor-pointer ${
+                className={`w-8 h-8 rounded-lg font-semibold transition-all flex items-center justify-center cursor-pointer ${
                   page === currentPage
-                    ? 'bg-brand-red text-white shadow-md'
+                    ? 'bg-gray-900 text-white'
                     : page === '...'
                     ? 'bg-transparent text-gray-400 cursor-default'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200'
                 }`}
               >
                 {page}
@@ -380,7 +384,7 @@ export default function AdminProducts() {
             <button
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}
-              className="px-3 py-1.5 rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed font-medium transition-all cursor-pointer flex items-center"
+              className="px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed font-medium transition-all cursor-pointer flex items-center"
             >
               <span>Siguiente</span>
               <ChevronRight className="w-4 h-4 ml-0.5" />

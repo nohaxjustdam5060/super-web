@@ -51,18 +51,16 @@ export default function LocationMap() {
           href={mapsSearchUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="absolute bottom-4 left-4 z-10 max-w-[calc(100%-2rem)] sm:max-w-md bg-slate-900/95 hover:bg-slate-900 text-white backdrop-blur-md border border-slate-700/90 p-4 rounded-2xl shadow-2xl transition-all duration-300 hover:border-brand-red/60 group/card"
+          className="absolute bottom-4 left-4 z-10 max-w-[calc(100%-2rem)] sm:max-w-md bg-slate-900/95 hover:bg-slate-900 text-white backdrop-blur-md border border-white/15 px-4 py-3.5 rounded-lg shadow-xl transition-all duration-300 hover:border-white/30 group/card"
         >
-          <div className="flex items-start space-x-3">
-            <div className="p-2.5 rounded-xl bg-brand-red/20 text-brand-red-accent border border-brand-red/30 flex-shrink-0">
-              <MapPin className="w-5 h-5" />
-            </div>
+          <div className="flex items-start gap-3">
+            <MapPin className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" strokeWidth={1.75} />
             <div className="space-y-1 min-w-0">
-              <h3 className="font-semibold text-sm sm:text-base text-white group-hover/card:text-brand-red-accent transition-colors truncate">
+              <h3 className="font-semibold text-sm sm:text-base text-white group-hover/card:text-red-400 transition-colors truncate">
                 {address}
               </h3>
-              <div className="flex items-center text-xs text-gray-300 space-x-1.5 pt-0.5">
-                <Clock className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
+              <div className="flex items-center text-xs text-gray-300 gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-gray-300 flex-shrink-0" />
                 <span className="truncate">{schedule}</span>
               </div>
             </div>

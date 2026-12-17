@@ -13,41 +13,38 @@ export default function Footer() {
   return (
     <footer className="bg-theme-header text-gray-300 border-t border-theme-header pt-12 pb-8 transition-colors duration-300">
       {/* Features Bar */}
-      <div className="max-w-[1440px] mx-auto px-4 pb-10 border-b border-gray-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="flex items-center space-x-3.5 bg-gray-900/60 p-4 rounded-xl border border-gray-800/80 hover:border-gray-700/80 transition-all duration-200">
-          <div className="p-2.5 rounded-xl bg-red-500/10 border border-red-500/20 flex-shrink-0 flex items-center justify-center">
-            <Truck className="w-6 h-6 text-red-500" />
+      <div className="max-w-[1440px] mx-auto px-4 pb-10 border-b border-gray-800">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-gray-800">
+          <div className="flex items-center gap-3.5 py-4 sm:py-3 lg:py-2 lg:pr-6">
+            <Truck className="w-6 h-6 text-[#EF4444] flex-shrink-0" strokeWidth={1.75} />
+            <div>
+              <h4 className="text-white font-semibold text-sm">Envíos a Todo el Perú</h4>
+              <p className="text-sm text-gray-400">Despacho express a Lima y provincias</p>
+            </div>
           </div>
-          <div>
-            <h4 className="text-white font-semibold text-sm">Envíos a Todo el Perú</h4>
-            <p className="text-sm text-gray-400">Despacho express a Lima y provincias</p>
+
+          <div className="flex items-center gap-3.5 py-4 sm:py-3 lg:py-2 lg:px-6">
+            <ShieldCheck className="w-6 h-6 text-[#F43F5E] flex-shrink-0" strokeWidth={1.75} />
+            <div>
+              <h4 className="text-white font-semibold text-sm">Garantía 100% Oficial</h4>
+              <p className="text-sm text-gray-400">Productos con sello de fabricante</p>
+            </div>
           </div>
-        </div>
-        <div className="flex items-center space-x-3.5 bg-gray-900/60 p-4 rounded-xl border border-gray-800/80 hover:border-gray-700/80 transition-all duration-200">
-          <div className="p-2.5 rounded-xl bg-red-500/10 border border-red-500/20 flex-shrink-0 flex items-center justify-center">
-            <ShieldCheck className="w-6 h-6 text-red-500" />
+
+          <div className="flex items-center gap-3.5 py-4 sm:py-3 lg:py-2 lg:px-6">
+            <CreditCard className="w-6 h-6 text-[#EC4899] flex-shrink-0" strokeWidth={1.75} />
+            <div>
+              <h4 className="text-white font-semibold text-sm">Mercado Pago Seguro</h4>
+              <p className="text-sm text-gray-400">Tarjetas de crédito/débito y cuotas</p>
+            </div>
           </div>
-          <div>
-            <h4 className="text-white font-semibold text-sm">Garantía 100% Oficial</h4>
-            <p className="text-sm text-gray-400">Productos con sello de fabricante</p>
-          </div>
-        </div>
-        <div className="flex items-center space-x-3.5 bg-gray-900/60 p-4 rounded-xl border border-gray-800/80 hover:border-gray-700/80 transition-all duration-200">
-          <div className="p-2.5 rounded-xl bg-red-500/10 border border-red-500/20 flex-shrink-0 flex items-center justify-center">
-            <CreditCard className="w-6 h-6 text-red-500" />
-          </div>
-          <div>
-            <h4 className="text-white font-semibold text-sm">Mercado Pago Seguro</h4>
-            <p className="text-sm text-gray-400">Tarjetas de crédito/débito y cuotas</p>
-          </div>
-        </div>
-        <div className="flex items-center space-x-3.5 bg-gray-900/60 p-4 rounded-xl border border-gray-800/80 hover:border-gray-700/80 transition-all duration-200">
-          <div className="p-2.5 rounded-xl bg-red-500/10 border border-red-500/20 flex-shrink-0 flex items-center justify-center">
-            <RefreshCw className="w-6 h-6 text-red-500" />
-          </div>
-          <div>
-            <h4 className="text-white font-semibold text-sm">Soporte Especializado</h4>
-            <p className="text-sm text-gray-400">Asesoría por WhatsApp</p>
+
+          <div className="flex items-center gap-3.5 py-4 sm:py-3 lg:py-2 lg:pl-6">
+            <RefreshCw className="w-6 h-6 text-[#D946EF] flex-shrink-0" strokeWidth={1.75} />
+            <div>
+              <h4 className="text-white font-semibold text-sm">Soporte Especializado</h4>
+              <p className="text-sm text-gray-400">Asesoría por WhatsApp</p>
+            </div>
           </div>
         </div>
       </div>
@@ -121,7 +118,7 @@ export default function Footer() {
 
         {/* Col 5: Medios de Pago & Libro de Reclamaciones */}
         <div>
-          <h4 className="text-white font-medium text-base mb-4 border-b border-brand-red-accent inline-block pb-1">Medios de Pago</h4>
+          <h4 className="relative inline-block pb-1 mb-4 text-white font-medium text-base after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-full after:h-[2px] after:bg-gradient-to-r after:from-brand-red after:to-fuchsia-500">Medios de Pago</h4>
           <p className="text-xs text-gray-400 mb-3">Aceptamos todas las tarjetas y pagos digitales:</p>
           <PaymentBadges />
 

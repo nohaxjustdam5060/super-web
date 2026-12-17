@@ -2092,33 +2092,35 @@ export default function Checkout() {
               ))}
             </div>
 
-            {/* Coupon input */}
-            <div className="pt-3 border-t border-gray-100 space-y-1.5">
-              <div className="flex space-x-2">
-                <input
-                  type="text"
-                  placeholder="Código de cupón"
-                  value={couponCode}
-                  onChange={(e) => {
-                    setCouponCode(e.target.value);
-                    if (couponMessage.text) setCouponMessage({ type: '', text: '' });
-                  }}
-                  className="flex-1 bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-xs text-gray-800 placeholder-gray-400 outline-none transition-all duration-150 focus:border-brand-red focus:ring-2 focus:ring-brand-red/20 caret-brand-red uppercase"
-                />
-                <button
-                  type="button"
-                  onClick={applyCoupon}
-                  className="bg-brand-dark text-white text-xs font-medium px-3.5 py-2.5 rounded-xl hover:bg-slate-800 transition-colors cursor-pointer"
-                >
-                  Aplicar
-                </button>
+            {/* Coupon input (oculto temporalmente mientras no hay cupones activos) */}
+            {false && (
+              <div className="pt-3 border-t border-gray-100 space-y-1.5">
+                <div className="flex space-x-2">
+                  <input
+                    type="text"
+                    placeholder="Código de cupón"
+                    value={couponCode}
+                    onChange={(e) => {
+                      setCouponCode(e.target.value);
+                      if (couponMessage.text) setCouponMessage({ type: '', text: '' });
+                    }}
+                    className="flex-1 bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-xs text-gray-800 placeholder-gray-400 outline-none transition-all duration-150 focus:border-brand-red focus:ring-2 focus:ring-brand-red/20 caret-brand-red uppercase"
+                  />
+                  <button
+                    type="button"
+                    onClick={applyCoupon}
+                    className="bg-brand-dark text-white text-xs font-medium px-3.5 py-2.5 rounded-xl hover:bg-slate-800 transition-colors cursor-pointer"
+                  >
+                    Aplicar
+                  </button>
+                </div>
+                {couponMessage.text && (
+                  <p className={`text-xs font-medium ${couponMessage.type === 'success' ? 'text-emerald-600' : 'text-red-600'}`}>
+                    {couponMessage.text}
+                  </p>
+                )}
               </div>
-              {couponMessage.text && (
-                <p className={`text-xs font-medium ${couponMessage.type === 'success' ? 'text-emerald-600' : 'text-red-600'}`}>
-                  {couponMessage.text}
-                </p>
-              )}
-            </div>
+            )}
 
             {/* Price Calculations */}
             <div className="pt-3 border-t border-gray-100 space-y-2 text-xs font-medium text-gray-600">

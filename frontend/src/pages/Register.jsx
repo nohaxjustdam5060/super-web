@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { UserPlus, Mail, Lock, User, Phone } from 'lucide-react';
+import { Mail, Lock, User, Phone, Eye, EyeOff } from 'lucide-react';
 import { useAuthStore } from '../store/useAuthStore';
 
 export default function Register() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [phone, setPhone] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -31,8 +32,12 @@ export default function Register() {
     <div className="max-w-md mx-auto my-12 px-4">
       <div className="bg-white p-8 rounded-3xl border border-gray-200 shadow-xl space-y-6">
         <div className="text-center space-y-2">
-          <div className="inline-flex bg-brand-red text-white p-3 rounded-2xl shadow-md mb-2">
-            <UserPlus className="w-6 h-6" />
+          <div className="inline-flex items-center justify-center mb-2">
+            <img
+              src="/images/FABI.png"
+              alt="SUPER LAPTOP"
+              className="w-12 h-12 object-contain"
+            />
           </div>
           <h2 className="text-2xl font-semibold text-gray-900">Crear Cuenta SUPERLAPTOP</h2>
           <p className="text-xs text-gray-500">Únete a la plataforma tecnológica líder</p>
@@ -95,20 +100,29 @@ export default function Register() {
             <div className="relative">
               <Lock className="w-4 h-4 text-gray-400 absolute left-3 top-3.5" />
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 required
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-gray-50 border border-gray-300 rounded-xl py-3 pl-10 pr-4 text-sm focus:ring-2 focus:ring-brand-red"
+                className="w-full bg-gray-50 border border-gray-300 rounded-xl py-3 pl-10 pr-11 text-sm focus:ring-2 focus:ring-brand-red"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-3 top-3 text-gray-400 hover:text-gray-700 p-0.5 cursor-pointer transition-colors"
+                title={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-brand-red hover:bg-brand-red-hover text-white font-semibold py-3.5 px-4 rounded-xl shadow-lg transition-transform active:scale-95 text-sm cursor-pointer"
+            className="w-full bg-gradient-to-r from-[#9E1B26] via-[#C81D4E] to-[#D946EF] hover:from-[#86151F] hover:via-[#AE1743] hover:to-[#C026D3] text-white font-semibold py-3.5 px-4 rounded-xl shadow-lg transition-all active:scale-95 text-sm cursor-pointer disabled:opacity-60"
           >
             {loading ? 'Creando...' : 'Registrarme'}
           </button>
