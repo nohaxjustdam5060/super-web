@@ -1,17 +1,18 @@
 const jwt = require('jsonwebtoken');
 const { User, Address } = require('../models');
 const emailService = require('../services/emailService');
+const { getJwtSecret, getRefreshTokenSecret } = require('../config/jwt');
 
 const generateTokens = (user) => {
   const accessToken = jwt.sign(
     { id: user.id, email: user.email, role: user.role },
-    process.env.JWT_SECRET || 'super_secret_jwt_key_tech_ecommerce_2026_change_in_prod',
+    getJwtSecret(),
     { expiresIn: process.env.JWT_EXPIRES_IN || '1h' }
   );
 
   const refreshToken = jwt.sign(
     { id: user.id },
-    process.env.REFRESH_TOKEN_SECRET || 'super_secret_refresh_key_tech_ecommerce_2026',
+    getRefreshTokenSecret(),
     { expiresIn: process.env.REFRESH_TOKEN_EXPIRES_IN || '7d' }
   );
 
@@ -86,7 +87,7 @@ exports.refreshToken = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Refresh token requerido' });
     }
 
-    const decoded = jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET || 'super_secret_refresh_key_tech_ecommerce_2026');
+    const decoded = jwt.verify(refreshToken, getRefreshTokenSecret());
     const user = await User.findByPk(decoded.id);
 
     if (!user || user.refresh_token !== refreshToken) {
@@ -396,7 +397,7 @@ exports.forgotPassword = async (req, res, next) => {
       if (user && user.is_active) {
         const resetToken = jwt.sign(
           { id: user.id, email: user.email, type: 'reset_password' },
-          process.env.JWT_SECRET || 'super_secret_jwt_key_tech_ecommerce_2026_change_in_prod',
+          getJwtSecret(),
           { expiresIn: '1h' }
         );
         const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
@@ -429,7 +430,7 @@ exports.resetPassword = async (req, res, next) => {
 
     let decoded;
     try {
-      decoded = jwt.verify(token, process.env.JWT_SECRET || 'super_secret_jwt_key_tech_ecommerce_2026_change_in_prod');
+      decoded = jwt.verify(token, getJwtSecret());
     } catch (err) {
       return res.status(400).json({ success: false, message: 'El enlace de recuperación es inválido o ha expirado.' });
     }

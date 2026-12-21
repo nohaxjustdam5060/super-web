@@ -27,8 +27,8 @@ services:
       NODE_ENV: development
       DATABASE_URL: postgresql://postgres:postgrespassword@postgres:5432/super_ecommerce_db
       CLIENT_URL: http://localhost:5173
-      JWT_SECRET: super_secret_jwt_key_tech_ecommerce_2026_change_in_prod
-      REFRESH_TOKEN_SECRET: super_secret_refresh_key_tech_ecommerce_2026
+      JWT_SECRET: ${JWT_SECRET}
+      REFRESH_TOKEN_SECRET: ${REFRESH_TOKEN_SECRET}
     depends_on:
       - postgres
 

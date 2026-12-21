@@ -48,8 +48,24 @@ async function processSuccessfulOrder(orderIdOrNumber, paymentData) {
     const isWithinGracePeriod = new Date(order.createdAt) > twentyFourHoursAgo;
 
     let newOrderStatus = order.status;
+    let statusHistoryComment = `Mercado Pago: Estado ${paymentData.status} (ID: ${paymentData.id})`;
+
     if (paymentData.status === 'approved') {
-      newOrderStatus = 'paid';
+      const paidAmount = Number(paymentData.transaction_amount);
+      const expectedTotal = Number(order.total) || 0;
+      const currency = String(paymentData.currency_id || paymentData.raw?.currency_id || 'PEN').toUpperCase();
+      const amountValid = !Number.isNaN(paidAmount) && paidAmount + 0.05 >= expectedTotal;
+      const currencyValid = currency === 'PEN';
+
+      if (!amountValid || !currencyValid) {
+        logger.warn(
+          `[PaymentController] Pago ${paymentData.id} rechazado para aprobación automática en orden #${order.order_number}: monto pagado=${paidAmount} ${currency}, total esperado=${expectedTotal} PEN.`
+        );
+        newOrderStatus = 'payment_review';
+        statusHistoryComment = `Alerta de verificación: monto/moneda recibido (${paidAmount} ${currency}) no coincide con el total de la orden (${expectedTotal} PEN).`;
+      } else {
+        newOrderStatus = 'paid';
+      }
     } else if (['in_process', 'pending', 'authorized'].includes(paymentData.status)) {
       newOrderStatus = 'payment_review';
     } else if (['rejected', 'cancelled'].includes(paymentData.status)) {
@@ -104,7 +120,7 @@ async function processSuccessfulOrder(orderIdOrNumber, paymentData) {
     await OrderStatusHistory.create({
       order_id: order.id,
       status: newOrderStatus,
-      comment: `Mercado Pago: Estado ${paymentData.status} (ID: ${paymentData.id})`,
+      comment: statusHistoryComment,
       created_by_user_id: order.user_id
     }, { transaction: t });
 
@@ -158,8 +174,9 @@ exports.createPreference = async (req, res, next) => {
     let preference = null;
 
     if (order_id) {
-      // Legacy flow with existing order
-      order = await Order.findByPk(order_id, {
+      // Legacy flow with existing order — enforce ownership (anti-IDOR)
+      order = await Order.findOne({
+        where: { id: order_id, user_id: req.user.id },
         include: [
           { model: OrderItem, as: 'items' },
           { model: User, as: 'user' }
@@ -170,6 +187,13 @@ exports.createPreference = async (req, res, next) => {
         return res.status(404).json({
           success: false,
           message: 'Orden no encontrada'
+        });
+      }
+
+      if (!['pending', 'payment_review'].includes(order.status)) {
+        return res.status(400).json({
+          success: false,
+          message: `No se puede generar un pago para una orden en estado '${order.status}'.`
         });
       }
 
@@ -278,22 +302,53 @@ exports.verifyAndFulfill = async (req, res, next) => {
       });
     }
 
-    // Determine target order ID from request body or external_reference
-    const finalOrderId = targetOrderId || paymentData.external_reference;
+    // Always trust external_reference from Mercado Pago (never allow client orderId to hijack another order)
+    const mpExternalRef = paymentData.external_reference ? String(paymentData.external_reference).trim() : null;
 
-    if (!finalOrderId) {
+    if (!mpExternalRef) {
       return res.status(400).json({
         success: false,
-        message: 'No se pudo asociar el pago a ninguna orden de compra.'
+        message: 'El pago de Mercado Pago no tiene una referencia de orden válida.'
       });
     }
 
-    // Execute idempotent order fulfillment
-    const result = await processSuccessfulOrder(finalOrderId, paymentData);
+    const isRefUuid = UUID_REGEX.test(mpExternalRef);
+    const existingOrder = await Order.findOne({
+      where: isRefUuid ? { id: mpExternalRef } : { order_number: mpExternalRef }
+    });
 
-    const isUuid = UUID_REGEX.test(finalOrderId);
-    const fullOrder = await Order.findOne({
-      where: isUuid ? { id: finalOrderId } : { order_number: finalOrderId },
+    if (!existingOrder) {
+      return res.status(404).json({
+        success: false,
+        message: 'Orden asociada al pago no encontrada.'
+      });
+    }
+
+    // If client supplied targetOrderId, verify it matches the exact order referenced by Mercado Pago
+    if (
+      targetOrderId &&
+      String(targetOrderId) !== String(existingOrder.id) &&
+      String(targetOrderId) !== String(existingOrder.order_number)
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: 'El pago no corresponde a la orden indicada.'
+      });
+    }
+
+    // Enforce order ownership (anti-IDOR)
+    const isAdmin = req.user && ['admin', 'super_admin'].includes(req.user.role);
+    if (!isAdmin && String(existingOrder.user_id) !== String(req.user?.id)) {
+      return res.status(403).json({
+        success: false,
+        message: 'No tienes permiso para verificar esta orden.'
+      });
+    }
+
+    // Execute idempotent order fulfillment using authoritative MP external_reference
+    const result = await processSuccessfulOrder(mpExternalRef, paymentData);
+
+    const fullOrder = await Order.findByPk(existingOrder.id, {
       include: [
         { model: OrderItem, as: 'items' },
         { model: User, as: 'user' }
@@ -323,6 +378,76 @@ exports.verifyAndFulfill = async (req, res, next) => {
     });
   }
 };
+
+const WEBHOOK_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24h to accommodate MP retries
+const WEBHOOK_MAX_FUTURE_SKEW_MS = 5 * 60 * 1000; // 5m clock skew tolerance
+
+/**
+ * Verifies Mercado Pago x-signature HMAC-SHA256 using constant-time comparison
+ * and normalized timestamp (supports both seconds and milliseconds).
+ */
+function verifyMercadoPagoSignature({ xSignature, xRequestId, resourceId }) {
+  const webhookSecret = process.env.MP_WEBHOOK_SECRET;
+  const isProd = process.env.NODE_ENV === 'production';
+
+  if (!webhookSecret) {
+    if (isProd) {
+      logger.error('❌ [MP webhook] MP_WEBHOOK_SECRET no configurado en producción. Rechazando notificación.');
+      return false;
+    }
+    logger.warn('[MP webhook] MP_WEBHOOK_SECRET no configurado en desarrollo; omitiendo verificación.');
+    return true;
+  }
+
+  if (!xSignature || xSignature === 'N/A') {
+    logger.warn('❌ [MP webhook] Notificación rechazada: cabecera x-signature ausente.');
+    return false;
+  }
+
+  let ts = '';
+  let hash = '';
+  String(xSignature).split(',').forEach((part) => {
+    const [key, value] = part.split('=');
+    if (key?.trim() === 'ts') ts = value?.trim() || '';
+    if (key?.trim() === 'v1') hash = value?.trim() || '';
+  });
+
+  if (!ts || !hash || !/^[0-9a-f]+$/i.test(hash)) {
+    logger.warn('❌ [MP webhook] Notificación rechazada: formato de x-signature inválido.');
+    return false;
+  }
+
+  // Normalize ts: Mercado Pago may send seconds (10 digits) or milliseconds (13 digits)
+  const tsNum = Number(ts);
+  if (!Number.isFinite(tsNum) || tsNum <= 0) {
+    logger.warn(`❌ [MP webhook] Notificación rechazada: timestamp ts inválido (${ts}).`);
+    return false;
+  }
+  const tsMs = tsNum > 1e12 ? tsNum : tsNum * 1000;
+  const ageMs = Date.now() - tsMs;
+  if (ageMs > WEBHOOK_MAX_AGE_MS || ageMs < -WEBHOOK_MAX_FUTURE_SKEW_MS) {
+    logger.warn(`❌ [MP webhook] Notificación rechazada: timestamp fuera de ventana permitida (ageMs=${ageMs}, ts=${ts}).`);
+    return false;
+  }
+
+  let manifest = `id:${String(resourceId).toLowerCase()};`;
+  if (xRequestId && xRequestId !== 'N/A') {
+    manifest += `request-id:${xRequestId};`;
+  }
+  manifest += `ts:${ts};`;
+
+  const calculatedHash = crypto.createHmac('sha256', webhookSecret).update(manifest).digest('hex');
+  const calculatedBuf = Buffer.from(calculatedHash, 'hex');
+  const receivedBuf = Buffer.from(hash, 'hex');
+
+  if (calculatedBuf.length !== receivedBuf.length || !crypto.timingSafeEqual(calculatedBuf, receivedBuf)) {
+    logger.warn('❌ [MP webhook] Notificación rechazada: firma HMAC inválida.');
+    return false;
+  }
+
+  logger.info('✅ [MP webhook] Webhook signature verified successfully.');
+  return true;
+}
 
 /**
  * Handle Mercado Pago Webhook / IPN Notifications
@@ -355,22 +480,28 @@ exports.handleWebhook = async (req, res, next) => {
 
       const topic = String(query.topic || query.type || body.type || body.action || '').toLowerCase();
       const resource = String(body.resource || '').toLowerCase();
-
-      // Check if event is merchant_order (Task 2)
       const isMerchantOrder = topic.includes('merchant_order') || resource.includes('merchant_orders');
 
+      // Extract target resource ID upfront so signature verification covers ALL event types
+      let resourceId = body.data?.id || query['data.id'] || query.id || body.id;
+      if (!resourceId && isMerchantOrder && resource) {
+        const parts = resource.split('/');
+        resourceId = parts[parts.length - 1];
+      }
+
+      if (!resourceId) {
+        logger.info('[MP webhook] Webhook recibido sin payment ID ni merchant_order ID válido, ignorando.');
+        return;
+      }
+
+      // Mandatory HMAC-SHA256 signature verification BEFORE processing merchant_order or payment
+      const isSignatureValid = verifyMercadoPagoSignature({ xSignature, xRequestId, resourceId });
+      if (!isSignatureValid) {
+        return;
+      }
+
       if (isMerchantOrder) {
-        let merchantOrderId = body.data?.id || query['data.id'] || query.id || body.id;
-        if (!merchantOrderId && resource) {
-          const parts = resource.split('/');
-          merchantOrderId = parts[parts.length - 1];
-        }
-
-        if (!merchantOrderId) {
-          logger.warn('[MP merchant_order] Evento merchant_order recibido sin ID de orden mercantil.');
-          return;
-        }
-
+        const merchantOrderId = resourceId;
         logger.info(`[MP merchant_order] Procesando evento merchant_order #${merchantOrderId}`);
         const merchantOrderData = await paymentService.getMerchantOrder(merchantOrderId);
 
@@ -392,53 +523,8 @@ exports.handleWebhook = async (req, res, next) => {
         return;
       }
 
-      // Check if event is payment (Task 3)
-      const paymentId = body.data?.id || query['data.id'] || query.id || body.id;
-
-      if (!paymentId) {
-        logger.info('[MP webhook] Webhook recibido sin payment ID ni merchant_order ID válido, ignorando.');
-        return;
-      }
-
-      // Validate Webhook Signature if MP_WEBHOOK_SECRET is configured
-      const webhookSecret = process.env.MP_WEBHOOK_SECRET;
-      if (webhookSecret && xSignature !== 'N/A') {
-        try {
-          const parts = xSignature.split(',');
-          let ts = '';
-          let hash = '';
-          parts.forEach((part) => {
-            const [key, value] = part.split('=');
-            if (key?.trim() === 'ts') ts = value?.trim() || '';
-            if (key?.trim() === 'v1') hash = value?.trim() || '';
-          });
-
-          let manifest = `id:${paymentId};`;
-          if (xRequestId !== 'N/A') {
-            manifest += `request-id:${xRequestId};`;
-          }
-          manifest += `ts:${ts};`;
-
-          const calculatedHash = crypto.createHmac('sha256', webhookSecret).update(manifest).digest('hex');
-
-          if (calculatedHash !== hash) {
-            logger.warn(`[MP webhook] Webhook signature mismatch! Calculated: ${calculatedHash}, Received: ${hash}`);
-            if (process.env.NODE_ENV === 'production') {
-              logger.error('❌ [MP webhook] Rechazando webhook en producción debido a firma inválida.');
-              return;
-            }
-          } else {
-            logger.info('✅ [MP webhook] Webhook signature verified successfully.');
-          }
-        } catch (sigErr) {
-          logger.error('[MP webhook] Error verificando firma de webhook:', sigErr);
-          if (process.env.NODE_ENV === 'production') {
-            return;
-          }
-        }
-      }
-
-      // Task 3: Process payment event diagnostic
+      // Process payment event
+      const paymentId = resourceId;
       let paymentData;
       try {
         paymentData = await paymentService.getPaymentStatusDiagnostic(paymentId);

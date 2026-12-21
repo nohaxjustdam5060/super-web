@@ -827,7 +827,6 @@ export default function ProductDetail() {
       {/* TECHNICAL SPECIFICATIONS SECTION */}
       <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
         <div className="border-b border-gray-200 bg-gray-50/80 px-6 py-4 flex items-center space-x-2">
-          <FileText className="w-5 h-5 text-brand-red" />
           <h3 className="text-base sm:text-lg font-semibold text-gray-900">Especificaciones Técnicas</h3>
         </div>
 
@@ -864,7 +863,7 @@ export default function ProductDetail() {
           {/* Complete Specifications Key-Value Responsive Container */}
           <div className="space-y-4">
             <h4 className="text-sm font-semibold text-gray-900 flex items-center">
-              <Layers className="w-4 h-4 mr-2 text-brand-red" /> Ficha Técnica Detallada
+               Ficha Técnica Detallada
             </h4>
 
             <div className="w-full bg-white">
@@ -895,7 +894,7 @@ export default function ProductDetail() {
           {productDescriptionText && (
             <div className="space-y-2.5 pt-2">
               <h4 className="text-sm font-semibold text-gray-900 flex items-center">
-                <FileText className="w-4 h-4 mr-2 text-brand-red" /> Descripción del Producto
+                <FileText className="w-4 h-4 mr-2 text-gray-800" /> Descripción del Producto
               </h4>
               <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
                 {productDescriptionText}

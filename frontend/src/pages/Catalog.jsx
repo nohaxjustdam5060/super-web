@@ -18,6 +18,7 @@ export default function Catalog() {
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState('grid');
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [desktopFiltersOpen, setDesktopFiltersOpen] = useState(true);
   const [sortOpen, setSortOpen] = useState(false);
   const sortRef = useRef(null);
 
@@ -526,123 +527,150 @@ export default function Catalog() {
           ))}
         </nav>
 
-        {/* 2. Main Row: Title + Minimalist Count Badge on left, Sort + View toggles on right */}
-        <div className="flex items-center justify-between flex-wrap gap-4 pt-1">
-          <div className="flex items-center flex-wrap gap-2.5 sm:gap-3">
-            <h1 className="text-2xl sm:text-3xl font-medium tracking-tight text-slate-900">
-              {getDynamicTitle()}
-            </h1>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200/60">
-              {total === 1 ? '1 producto' : `${total.toLocaleString('es-PE')} productos`}
-            </span>
-          </div>
+        {/* 2. Main Row: Title + Minimalist Count Badge */}
+        <div className="flex items-center flex-wrap gap-2.5 sm:gap-3 pt-1">
+          <h1 className="text-2xl sm:text-3xl font-medium tracking-tight text-slate-900">
+            {getDynamicTitle()}
+          </h1>
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200/60">
+            {total === 1 ? '1 producto' : `${total.toLocaleString('es-PE')} productos`}
+          </span>
+        </div>
+      </div>
 
-          {/* View mode & Sort Controls Bar */}
-          <div className="flex flex-wrap items-center gap-3 sm:gap-5 w-full sm:w-auto justify-between sm:justify-end min-w-0">
-            {/* Sleek Underline Sort Dropdown */}
-            <div ref={sortRef} className="relative flex items-center space-x-2 min-w-0">
-              <span className="text-[10px] sm:text-xs font-medium text-gray-400 uppercase tracking-wider flex-shrink-0">
-                Ordenar:
-              </span>
+      {/* Unified Horizontal Toolbar: Filters Title (Left) + Sort & View Toggles (Right) */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-3.5">
+        {/* Left: Desktop "Filtros del Catálogo" + Clear, Mobile Filter Toggle */}
+        <div className="flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setDesktopFiltersOpen((prev) => !prev)}
+              aria-expanded={desktopFiltersOpen}
+              className="font-semibold text-gray-900 hover:text-brand-red transition-colors flex items-center text-sm sm:text-base cursor-pointer select-none"
+              title={desktopFiltersOpen ? 'Ocultar filtros' : 'Mostrar filtros'}
+            >
+              <Filter className="w-4 h-4 mr-2 text-brand-red" />
+              <span>Filtro</span>
+              {activeFiltersCount > 0 && (
+                <span className="ml-1.5 text-xs font-semibold text-brand-red">({activeFiltersCount})</span>
+              )}
+            </button>
+            {activeFiltersCount > 0 && (
               <button
                 type="button"
-                onClick={() => setSortOpen((prev) => !prev)}
-                aria-expanded={sortOpen}
-                className="flex items-center justify-between gap-2 pb-1 border-b border-slate-300 hover:border-brand-red focus:border-brand-red text-xs sm:text-sm font-medium text-slate-800 transition-colors cursor-pointer bg-transparent outline-none min-w-[140px] sm:min-w-[175px]"
+                onClick={clearFilters}
+                className="text-xs text-brand-red font-medium hover:underline flex items-center cursor-pointer"
               >
-                <span className="truncate">
-                  {SORT_OPTIONS.find((o) => o.value === sort)?.label || 'Más recientes'}
-                </span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 text-slate-500 flex-shrink-0 transition-transform duration-200 ${
-                    sortOpen ? 'rotate-180 text-brand-red' : ''
-                  }`}
-                />
+                <RefreshCw className="w-3 h-3 mr-1" /> Limpiar
               </button>
+            )}
+          </div>
 
-              {/* Smooth Animated Dropdown Panel */}
-              <div
-                className={`absolute right-0 top-full mt-1.5 w-48 bg-white rounded-xl shadow-lg border border-slate-200/80 py-1.5 z-30 origin-top transition-all duration-200 ease-out ${
-                  sortOpen
-                    ? 'opacity-100 scale-y-100 translate-y-0 pointer-events-auto'
-                    : 'opacity-0 scale-y-95 -translate-y-1 pointer-events-none'
+          {/* Mobile Filter Toggle Button */}
+          <button
+            type="button"
+            onClick={() => setMobileFiltersOpen(!mobileFiltersOpen)}
+            className="lg:hidden bg-brand-dark hover:bg-slate-800 text-white px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center space-x-1.5 shadow active:scale-95 transition-all flex-shrink-0 cursor-pointer"
+          >
+            <Filter className="w-3.5 h-3.5 text-brand-red-accent flex-shrink-0" />
+            <span className="truncate">Filtros {activeFiltersCount > 0 && `(${activeFiltersCount})`}</span>
+          </button>
+        </div>
+
+        {/* Right: Sort Dropdown + Grid/List View Toggle */}
+        <div className="flex flex-wrap items-center gap-3 sm:gap-5 justify-end min-w-0 ml-auto">
+          {/* Sleek Underline Sort Dropdown */}
+          <div ref={sortRef} className="relative flex items-center space-x-2 min-w-0">
+            <span className="text-[10px] sm:text-xs font-medium text-gray-400 uppercase tracking-wider flex-shrink-0">
+              Ordenar:
+            </span>
+            <button
+              type="button"
+              onClick={() => setSortOpen((prev) => !prev)}
+              aria-expanded={sortOpen}
+              className="flex items-center justify-between gap-2 pb-1 border-b border-slate-300 hover:border-brand-red focus:border-brand-red text-xs sm:text-sm font-medium text-slate-800 transition-colors cursor-pointer bg-transparent outline-none min-w-[140px] sm:min-w-[175px]"
+            >
+              <span className="truncate">
+                {SORT_OPTIONS.find((o) => o.value === sort)?.label || 'Más recientes'}
+              </span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 text-slate-500 flex-shrink-0 transition-transform duration-200 ${
+                  sortOpen ? 'rotate-180 text-brand-red' : ''
                 }`}
-              >
-                {SORT_OPTIONS.map((opt) => {
-                  const isSelected = sort === opt.value;
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() => {
-                        handleFilterChange('sort', opt.value);
-                        setSortOpen(false);
-                      }}
-                      className={`w-full text-left px-3.5 py-2 text-xs sm:text-sm transition-colors cursor-pointer flex items-center justify-between ${
-                        isSelected
-                          ? 'text-brand-red font-medium bg-red-50/60'
-                          : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900'
-                      }`}
-                    >
-                      <span>{opt.label}</span>
-                      {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-brand-red" />}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+              />
+            </button>
 
-            <div className="flex items-center space-x-3 flex-shrink-0">
-              {/* Mobile Filter Toggle Button */}
-              <button
-                onClick={() => setMobileFiltersOpen(!mobileFiltersOpen)}
-                className="lg:hidden bg-brand-dark hover:bg-slate-800 text-white px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold flex items-center space-x-1.5 shadow active:scale-95 transition-all flex-shrink-0"
-              >
-                <Filter className="w-3.5 h-3.5 text-brand-red-accent flex-shrink-0" />
-                <span className="truncate">Filtros {activeFiltersCount > 0 && `(${activeFiltersCount})`}</span>
-              </button>
-
-              {/* Grid/List View Toggle (Separated solely by a clean vertical divider line) */}
-              <div className="hidden sm:flex items-center divide-x divide-slate-300 flex-shrink-0">
-                <button
-                  onClick={() => setViewMode('grid')}
-                  className={`pr-2.5 py-1 transition-colors cursor-pointer ${
-                    viewMode === 'grid' ? 'text-brand-red' : 'text-slate-400 hover:text-slate-700'
-                  }`}
-                  aria-label="Vista cuadrícula"
-                  title="Vista cuadrícula"
-                >
-                  <Grid className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={() => setViewMode('list')}
-                  className={`pl-2.5 py-1 transition-colors cursor-pointer ${
-                    viewMode === 'list' ? 'text-brand-red' : 'text-slate-400 hover:text-slate-700'
-                  }`}
-                  aria-label="Vista lista"
-                  title="Vista lista"
-                >
-                  <List className="w-4 h-4" />
-                </button>
-              </div>
+            {/* Smooth Animated Dropdown Panel */}
+            <div
+              className={`absolute right-0 top-full mt-1.5 w-48 bg-white rounded-xl shadow-lg border border-slate-200/80 py-1.5 z-30 origin-top transition-all duration-200 ease-out ${
+                sortOpen
+                  ? 'opacity-100 scale-y-100 translate-y-0 pointer-events-auto'
+                  : 'opacity-0 scale-y-95 -translate-y-1 pointer-events-none'
+              }`}
+            >
+              {SORT_OPTIONS.map((opt) => {
+                const isSelected = sort === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => {
+                      handleFilterChange('sort', opt.value);
+                      setSortOpen(false);
+                    }}
+                    className={`w-full text-left px-3.5 py-2 text-xs sm:text-sm transition-colors cursor-pointer flex items-center justify-between ${
+                      isSelected
+                        ? 'text-brand-red font-medium bg-red-50/60'
+                        : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900'
+                    }`}
+                  >
+                    <span>{opt.label}</span>
+                    {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-brand-red" />}
+                  </button>
+                );
+              })}
             </div>
+          </div>
+
+          {/* Grid/List View Toggle (Separated solely by a clean vertical divider line) */}
+          <div className="hidden sm:flex items-center divide-x divide-slate-300 flex-shrink-0">
+            <button
+              type="button"
+              onClick={() => setViewMode('grid')}
+              className={`pr-2.5 py-1 transition-colors cursor-pointer ${
+                viewMode === 'grid' ? 'text-brand-red' : 'text-slate-400 hover:text-slate-700'
+              }`}
+              aria-label="Vista cuadrícula"
+              title="Vista cuadrícula"
+            >
+              <Grid className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              className={`pl-2.5 py-1 transition-colors cursor-pointer ${
+                viewMode === 'list' ? 'text-brand-red' : 'text-slate-400 hover:text-slate-700'
+              }`}
+              aria-label="Vista lista"
+              title="Vista lista"
+            >
+              <List className="w-4 h-4" />
+            </button>
           </div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 sm:gap-8">
-        {/* Filter Sidebar (Collapsible on Mobile, Clean Divider Line on Desktop) */}
-        <aside className={`lg:border-r lg:border-slate-200 lg:pr-6 pb-6 lg:pb-0 border-b border-slate-200 lg:border-b-0 space-y-5 h-fit ${mobileFiltersOpen ? 'block' : 'hidden lg:block'}`}>
-          <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-            <h3 className="font-semibold text-gray-900 flex items-center text-sm sm:text-base">
-              <Filter className="w-4 h-4 mr-2 text-brand-red" /> Filtros del Catálogo
-            </h3>
-            {activeFiltersCount > 0 && (
-              <button onClick={clearFilters} className="text-xs text-brand-red font-medium hover:underline flex items-center">
-                <RefreshCw className="w-3 h-3 mr-1" /> Limpiar
+        {/* Filter Sidebar (Collapsible on Mobile & Desktop, Clean Divider Line on Desktop) */}
+        <aside className={`lg:border-r lg:border-slate-200 lg:pr-6 pb-6 lg:pb-0 border-b border-slate-200 lg:border-b-0 space-y-5 h-fit ${mobileFiltersOpen ? 'block' : 'hidden'} ${desktopFiltersOpen ? 'lg:block' : 'lg:hidden'}`}>
+          {activeFiltersCount > 0 && (
+            <div className="flex lg:hidden items-center justify-end pb-2 border-b border-slate-200">
+              <button onClick={clearFilters} className="text-xs text-brand-red font-medium hover:underline flex items-center cursor-pointer">
+                <RefreshCw className="w-3 h-3 mr-1" /> Limpiar filtros
               </button>
-            )}
-          </div>
+            </div>
+          )}
 
           {/* Render Filter Sidebar with clean consolidated options */}
           {(() => {
@@ -768,7 +796,7 @@ export default function Catalog() {
         </aside>
 
         {/* Product Grid & Backend Pagination */}
-        <main className="lg:col-span-3 space-y-6">
+        <main className={`${desktopFiltersOpen ? 'lg:col-span-3' : 'lg:col-span-4'} space-y-6`}>
           {loading ? (
             <div className="space-y-6">
               {/* Centered Fluid Loading State Indicator */}
@@ -779,7 +807,7 @@ export default function Catalog() {
               </div>
 
               {/* Grid of Skeleton Placeholder Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+              <div className={`grid grid-cols-1 sm:grid-cols-2 ${desktopFiltersOpen ? 'lg:grid-cols-3' : 'lg:grid-cols-4'} gap-4 sm:gap-6`}>
                 {[...Array(6)].map((_, i) => (
                   <div key={i} className="bg-gray-200/80 animate-pulse h-80 rounded-lg border border-gray-200" />
                 ))}
@@ -804,7 +832,13 @@ export default function Catalog() {
           ) : (
             <>
               {/* Product Grid / List */}
-              <div className={viewMode === 'grid' ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6' : 'space-y-4'}>
+              <div
+                className={
+                  viewMode === 'grid'
+                    ? `grid grid-cols-1 sm:grid-cols-2 ${desktopFiltersOpen ? 'lg:grid-cols-3' : 'lg:grid-cols-4'} gap-4 sm:gap-6`
+                    : 'space-y-4'
+                }
+              >
                 {products.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}

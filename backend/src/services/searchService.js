@@ -106,6 +106,12 @@ class SearchService {
     // CONSOLIDATED SPEC FILTERS (Hybrid relational & JSONB)
     // ==========================================
     const sequelize = require('../config/database');
+    const escapeLikePattern = (val) => String(val || '').replace(/[\\%_]/g, '\\$&');
+    const jsonSpecILike = (specKey, rawVal) =>
+      sequelize.where(
+        sequelize.literal(`"Product"."technical_specs"->'specs_map'->>'${specKey}'`),
+        { [Op.iLike]: `%${escapeLikePattern(rawVal)}%` }
+      );
     const andClauses = [];
 
     if (in_stock === 'true' || in_stock === true) {
@@ -249,13 +255,13 @@ class SearchService {
             ]
           };
         }
-        const escaped = sequelize.escape(`%${proc}%`);
+        const safeProc = escapeLikePattern(proc);
         return {
           [Op.or]: [
             { processor_family: proc },
-            sequelize.literal(`"Product"."technical_specs"->'specs_map'->>'PROCESADOR' ILIKE ${escaped}`),
-            sequelize.literal(`"Product"."technical_specs"->'specs_map'->>'PROCESADOR / CPU' ILIKE ${escaped}`),
-            { name: { [Op.iLike]: `%${proc}%` } }
+            jsonSpecILike('PROCESADOR', proc),
+            jsonSpecILike('PROCESADOR / CPU', proc),
+            { name: { [Op.iLike]: `%${safeProc}%` } }
           ]
         };
       });
@@ -276,10 +282,10 @@ class SearchService {
         const conds = [];
         if (!isNaN(num) && num > 0) {
           conds.push({ ram_gb: num });
-          conds.push(sequelize.literal(`"Product"."technical_specs"->'specs_map'->>'RAM' ILIKE '%${num}GB%'`));
-          conds.push(sequelize.literal(`"Product"."technical_specs"->'specs_map'->>'RAM' ILIKE '%${num} GB%'`));
-          conds.push(sequelize.literal(`"Product"."technical_specs"->'specs_map'->>'MEMORIA RAM' ILIKE '%${num}GB%'`));
-          conds.push(sequelize.literal(`"Product"."technical_specs"->'specs_map'->>'MEMORIA RAM' ILIKE '%${num} GB%'`));
+          conds.push(jsonSpecILike('RAM', `${num}GB`));
+          conds.push(jsonSpecILike('RAM', `${num} GB`));
+          conds.push(jsonSpecILike('MEMORIA RAM', `${num}GB`));
+          conds.push(jsonSpecILike('MEMORIA RAM', `${num} GB`));
           conds.push({ name: { [Op.iLike]: `% ${num}GB %` } });
           conds.push({ name: { [Op.iLike]: `% ${num} GB %` } });
           conds.push({ name: { [Op.iLike]: `%${num}GB%` } });
@@ -307,14 +313,16 @@ class SearchService {
         }
 
         const rawTerm = item.replace(/\s+/g, '');
+        const safeRawTerm = escapeLikePattern(rawTerm);
+        const safeItem = escapeLikePattern(item);
         const conds = [];
         if (!isNaN(gb) && gb > 0) {
           conds.push({ storage_gb: gb });
-          conds.push(sequelize.literal(`"Product"."technical_specs"->'specs_map'->>'ALMACENAMIENTO' ILIKE '%${rawTerm}%'`));
-          conds.push(sequelize.literal(`"Product"."technical_specs"->'specs_map'->>'ALMACENAMIENTO' ILIKE '%${item}%'`));
-          conds.push(sequelize.literal(`"Product"."technical_specs"->'specs_map'->>'DISCO' ILIKE '%${rawTerm}%'`));
-          conds.push({ name: { [Op.iLike]: `%${rawTerm}%` } });
-          conds.push({ name: { [Op.iLike]: `%${item}%` } });
+          conds.push(jsonSpecILike('ALMACENAMIENTO', rawTerm));
+          conds.push(jsonSpecILike('ALMACENAMIENTO', item));
+          conds.push(jsonSpecILike('DISCO', rawTerm));
+          conds.push({ name: { [Op.iLike]: `%${safeRawTerm}%` } });
+          conds.push({ name: { [Op.iLike]: `%${safeItem}%` } });
         }
         return { [Op.or]: conds };
       });
@@ -341,8 +349,8 @@ class SearchService {
               [Op.lte]: num + 0.25
             }
           });
-          conds.push(sequelize.literal(`"Product"."technical_specs"->'specs_map'->>'PANTALLA' ILIKE '%${num}%'`));
-          conds.push(sequelize.literal(`"Product"."technical_specs"->'specs_map'->>'TAMAÑO DE PANTALLA' ILIKE '%${num}%'`));
+          conds.push(jsonSpecILike('PANTALLA', String(num)));
+          conds.push(jsonSpecILike('TAMAÑO DE PANTALLA', String(num)));
           conds.push({ name: { [Op.iLike]: `%${num}%` } });
         }
         return { [Op.or]: conds };
@@ -395,8 +403,8 @@ class SearchService {
         const conds = [];
         const m = item.match(/\b(5090|5080|5070|5060|5050|4090|4080|4070|4060|4050|3080|3070|3060|3050|2050|1650)\b/);
         if (m) {
-          conds.push(sequelize.literal(`"Product"."technical_specs"->'specs_map'->>'TARJETA GRAFICA' ILIKE '%${m[1]}%'`));
-          conds.push(sequelize.literal(`"Product"."technical_specs"->'specs_map'->>'TARJETA DE VIDEO' ILIKE '%${m[1]}%'`));
+          conds.push(jsonSpecILike('TARJETA GRAFICA', m[1]));
+          conds.push(jsonSpecILike('TARJETA DE VIDEO', m[1]));
           conds.push({ name: { [Op.iLike]: `%${m[1]}%` } });
         } else if (/ada|quadro/i.test(item)) {
           conds.push(sequelize.literal(`"Product"."technical_specs"->'specs_map'->>'TARJETA GRAFICA' ILIKE '%ADA%'`));

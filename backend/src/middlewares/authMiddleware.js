@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const { User } = require('../models');
+const { getJwtSecret } = require('../config/jwt');
 
 const authMiddleware = async (req, res, next) => {
   try {
@@ -9,7 +10,7 @@ const authMiddleware = async (req, res, next) => {
     }
 
     const token = authHeader.split(' ')[1];
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'super_secret_jwt_key_tech_ecommerce_2026_change_in_prod');
+    const decoded = jwt.verify(token, getJwtSecret());
 
     const user = await User.findByPk(decoded.id);
     if (!user || !user.is_active) {
@@ -31,7 +32,7 @@ const optionalAuth = async (req, res, next) => {
     const authHeader = req.headers.authorization;
     if (authHeader && authHeader.startsWith('Bearer ')) {
       const token = authHeader.split(' ')[1];
-      const decoded = jwt.verify(token, process.env.JWT_SECRET || 'super_secret_jwt_key_tech_ecommerce_2026_change_in_prod');
+      const decoded = jwt.verify(token, getJwtSecret());
       if (decoded && decoded.id) {
         const user = await User.findByPk(decoded.id);
         if (user && user.is_active) {

@@ -2,6 +2,7 @@ const app = require('./src/app');
 const sequelize = require('./src/config/database');
 const { ShippingMethod } = require('./src/models');
 const logger = require('./src/config/logger');
+const { assertJwtSecretsConfigured } = require('./src/config/jwt');
 const orderExpirationService = require('./src/services/orderExpirationService');
 const cartReminderService = require('./src/services/cartReminderService');
 const syncCron = require('./src/cron/syncCron');
@@ -10,6 +11,9 @@ const PORT = process.env.PORT || 5000;
 let server = null;
 
 async function startServer() {
+  // Fail-fast if required JWT secrets are missing
+  assertJwtSecretsConfigured();
+
   try {
     // Authenticate database connection
     await sequelize.authenticate();

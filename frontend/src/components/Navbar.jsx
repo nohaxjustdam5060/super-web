@@ -415,14 +415,14 @@ export default function Navbar() {
               className="flex items-center text-theme-topbar font-medium truncate animate-fade-in text-[10px]"
             >
               {announcementIndex === 0 ? (
-                <Truck className="w-3.5 h-3.5 mr-1.5 text-theme-topbar-icon flex-shrink-0" />
+                <Truck className="w-3.5 h-3.5 mr-1.5 text-gray-200 flex-shrink-0" />
               ) : (
-                <ShieldCheck className="w-3.5 h-3.5 mr-1.5 text-theme-topbar-icon flex-shrink-0" />
+                <ShieldCheck className="w-3.5 h-3.5 mr-1.5 text-gray-200 flex-shrink-0" />
               )}
               <span className="truncate">
                 {announcementIndex === 0
-                  ? 'Envío Express a Todo el Perú (24-48h)'
-                  : 'Garantía Oficial 12 meses'}
+                  ? <span>Envío Express a <span className='bg-gradient-to-r from-red-700 to-fuchsia-500 bg-clip-text text-transparent font-[900]'>Todo el Perú</span></span> 
+                  : <span>Garantía oficial <span className='bg-gradient-to-r from-red-700 to-fuchsia-500 bg-clip-text text-transparent font-[900]'>12 meses</span></span>}
               </span>
             </div>
           </div>
@@ -438,8 +438,8 @@ export default function Navbar() {
                   : 'opacity-100 translate-x-0 duration-500 ease-out'
               }`}
             >
-              <Truck className="w-3.5 h-3.5 mr-1.5 text-theme-topbar-icon flex-shrink-0" />
-              <span>Envío Express a Todo el Perú (24-48h)</span>
+              <Truck className="w-3.5 h-3.5 mr-1.5 text-gray-200 flex-shrink-0 " />
+              <span>Envío Express a <span className='bg-gradient-to-r from-red-700 to-fuchsia-500 bg-clip-text text-transparent font-[900]'>Todo el Perú</span></span>
             </span>
             <span
               className={`flex items-center text-theme-topbar font-medium whitespace-nowrap transition-all delay-[150ms] ${
@@ -450,8 +450,8 @@ export default function Navbar() {
                   : 'opacity-100 translate-x-0 duration-500 ease-out'
               }`}
             >
-              <ShieldCheck className="w-3.5 h-3.5 mr-1.5 text-theme-topbar-icon flex-shrink-0" />
-              <span>Garantía Oficial 12 meses</span>
+              <ShieldCheck className="w-3.5 h-3.5 mr-1.5 text-gray-200 flex-shrink-0" />
+              <span>Garantía Oficial <span className='bg-gradient-to-r from-red-700 to-fuchsia-500 bg-clip-text text-transparent font-[900]'>12 meses</span></span>
             </span>
           </div>
 
@@ -462,10 +462,10 @@ export default function Navbar() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackWhatsAppClick({ source: 'navbar_header' })}
-              className="cursor-pointer transition-colors hover:opacity-80 flex items-center whitespace-nowrap"
+              className="cursor-pointer transition-colors hover:opacity-70 flex items-center whitespace-nowrap"
             >
-              <Phone className="w-3.5 h-3.5 mr-1.5 text-theme-topbar-icon flex-shrink-0" />
-              <span>Atención: {STORE_PHONE_DISPLAY}</span>
+              <Phone className="w-3.5 h-3.5 mr-1.5 text-theme-topbar-icon flex-shrink-0 stroke-[3]" stroke='url(#phone-gradient)' />
+              <span><span className='font-[800]'>Atención:</span> {STORE_PHONE_DISPLAY}</span>
             </a>
             {user?.role === 'admin' || user?.role === 'super_admin' ? (
               <Link to="/admin" className="text-slate-100 font-bold hover:text-brand-red-accent hover:underline whitespace-nowrap">

@@ -42,6 +42,8 @@ function ProtectedAdminRoute({ children }) {
   return children;
 }
 
+
+
 export default function App() {
   const location = useLocation();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -155,6 +157,16 @@ export default function App() {
         </div>
       )}
       <Footer />
+
+      <svg width="0" height="0" className="absolute">
+      <defs>
+        <linearGradient id="phone-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#b91c1c" /> {/* red-700 */}
+          <stop offset="100%" stopColor="#d946ef" /> {/* fuchsia-500 */}
+        </linearGradient>
+      </defs>
+    </svg>
     </div>
+    
   );
 }

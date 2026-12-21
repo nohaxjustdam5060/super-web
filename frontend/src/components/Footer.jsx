@@ -24,7 +24,7 @@ export default function Footer() {
           </div>
 
           <div className="flex items-center gap-3.5 py-4 sm:py-3 lg:py-2 lg:px-6">
-            <ShieldCheck className="w-6 h-6 text-[#F43F5E] flex-shrink-0" strokeWidth={1.75} />
+            <ShieldCheck className="w-6 h-6 text-[#EF4444] flex-shrink-0" strokeWidth={1.75} />
             <div>
               <h4 className="text-white font-semibold text-sm">Garantía 100% Oficial</h4>
               <p className="text-sm text-gray-400">Productos con sello de fabricante</p>
@@ -32,7 +32,7 @@ export default function Footer() {
           </div>
 
           <div className="flex items-center gap-3.5 py-4 sm:py-3 lg:py-2 lg:px-6">
-            <CreditCard className="w-6 h-6 text-[#EC4899] flex-shrink-0" strokeWidth={1.75} />
+            <CreditCard className="w-6 h-6 text-[#EF4444] flex-shrink-0" strokeWidth={1.75} />
             <div>
               <h4 className="text-white font-semibold text-sm">Mercado Pago Seguro</h4>
               <p className="text-sm text-gray-400">Tarjetas de crédito/débito y cuotas</p>
@@ -40,9 +40,9 @@ export default function Footer() {
           </div>
 
           <div className="flex items-center gap-3.5 py-4 sm:py-3 lg:py-2 lg:pl-6">
-            <RefreshCw className="w-6 h-6 text-[#D946EF] flex-shrink-0" strokeWidth={1.75} />
+            <RefreshCw className="w-6 h-6 text-[#D946EF] flex-shrink-0" strokeWidth={1.75} stroke="url(#phone-gradient)" />
             <div>
-              <h4 className="text-white font-semibold text-sm">Soporte Especializado</h4>
+              <h4 className="text-white font-semibold text-sm" >Soporte Especializado</h4>
               <p className="text-sm text-gray-400">Asesoría por WhatsApp</p>
             </div>
           </div>

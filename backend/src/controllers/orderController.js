@@ -148,8 +148,13 @@ exports.processBankTransferPayment = async (req, res, next) => {
         order.payment_method = 'bank_transfer';
         order.reservation_expires_at = reservationExpiresAt;
         if (shipping_address) order.shipping_address = shipping_address;
-        if (shipping_method) order.shipping_method = shipping_method;
-        if (shipping_cost !== undefined) order.shipping_cost = Number(shipping_cost);
+        const resolvedShipping = await orderService.resolveAuthoritativeShippingMethod(
+          shipping_method || order.shipping_method,
+          shipping_address || order.shipping_address,
+          t
+        );
+        order.shipping_method = resolvedShipping.name;
+        order.shipping_cost = resolvedShipping.cost;
         if (invoice_info) order.invoice_info = invoice_info;
         if (notes) order.notes = notes;
 

@@ -1,5 +1,57 @@
-const { Order, OrderItem, OrderStatusHistory, Product, Coupon, Address, Cart, CartItem } = require('../models');
+const { Order, OrderItem, OrderStatusHistory, Product, Coupon, Address, Cart, CartItem, ShippingMethod } = require('../models');
 const { Op } = require('sequelize');
+
+const MAX_ITEM_QUANTITY = 50;
+
+/**
+ * Resolves authoritative shipping method & cost strictly from the database (never trusting client shipping_cost).
+ */
+async function resolveAuthoritativeShippingMethod(shippingMethodInput, shippingAddress, transaction = null) {
+  const normalizedInput = String(shippingMethodInput || '').trim().toLowerCase();
+  const isPickupFlag = Boolean(shippingAddress && shippingAddress.is_pickup);
+
+  const activeMethods = await ShippingMethod.findAll({
+    where: { is_active: true },
+    transaction
+  });
+
+  if (activeMethods.length > 0) {
+    // 1. Exact match by code or name (case-insensitive)
+    let matched = activeMethods.find(
+      (m) =>
+        String(m.code || '').trim().toLowerCase() === normalizedInput ||
+        String(m.name || '').trim().toLowerCase() === normalizedInput
+    );
+
+    // 2. Semantic fallback by intent/code for legacy labels
+    if (!matched) {
+      let targetCode = 'express';
+      if (isPickupFlag || normalizedInput.includes('recojo') || normalizedInput.includes('pickup') || normalizedInput.includes('tienda')) {
+        targetCode = 'pickup';
+      } else if (normalizedInput.includes('provincia') || normalizedInput.includes('province')) {
+        targetCode = 'province';
+      }
+      matched = activeMethods.find((m) => String(m.code || '').toLowerCase() === targetCode);
+    }
+
+    if (matched) {
+      return {
+        code: matched.code,
+        name: matched.name,
+        cost: Math.max(0, Number(matched.cost) || 0)
+      };
+    }
+  }
+
+  // Fallback if ShippingMethod table is empty (server-side defaults only)
+  if (isPickupFlag || normalizedInput.includes('recojo') || normalizedInput.includes('pickup') || normalizedInput.includes('tienda')) {
+    return { code: 'pickup', name: 'Recojo en Tienda', cost: 0.00 };
+  }
+  if (normalizedInput.includes('provincia') || normalizedInput.includes('province')) {
+    return { code: 'province', name: 'Envío a Provincias', cost: 25.00 };
+  }
+  return { code: 'express', name: 'Envío a domicilio', cost: 15.00 };
+}
 
 /**
  * Creates an order record along with items, validates stock and coupons,
@@ -22,17 +74,42 @@ async function createOrderCore({
   reservation_expires_at = null,
   transaction = null
 }) {
-  if (!items || items.length === 0) {
+  if (!Array.isArray(items) || items.length === 0) {
     const err = new Error('La orden no contiene items');
     err.statusCode = 400;
     throw err;
+  }
+
+  // Validate quantities strictly (positive integers only) & consolidate duplicate product_ids
+  const consolidatedQtyMap = new Map();
+  for (const item of items) {
+    if (!item || !item.product_id) {
+      const err = new Error('Cada item de la orden debe incluir un product_id válido.');
+      err.statusCode = 400;
+      throw err;
+    }
+    const qty = Number(item.quantity);
+    if (!Number.isInteger(qty) || qty < 1 || qty > MAX_ITEM_QUANTITY) {
+      const err = new Error(`Cantidad inválida para el producto ${item.name || item.product_id}. Debe ser un entero entre 1 y ${MAX_ITEM_QUANTITY}.`);
+      err.statusCode = 400;
+      throw err;
+    }
+    const pid = String(item.product_id);
+    const prevQty = consolidatedQtyMap.get(pid) || 0;
+    const totalQty = prevQty + qty;
+    if (totalQty > MAX_ITEM_QUANTITY) {
+      const err = new Error(`La cantidad total excede el máximo permitido (${MAX_ITEM_QUANTITY}) por producto.`);
+      err.statusCode = 400;
+      throw err;
+    }
+    consolidatedQtyMap.set(pid, totalQty);
   }
 
   let subtotal = 0;
   const validatedItems = [];
 
   // Fetch all order products in a single batch query (Op.in)
-  const productIds = items.map((item) => item.product_id);
+  const productIds = Array.from(consolidatedQtyMap.keys());
   const dbProducts = await Product.findAll({
     where: { id: { [Op.in]: productIds } },
     transaction,
@@ -41,16 +118,16 @@ async function createOrderCore({
 
   const productMap = new Map(dbProducts.map((p) => [String(p.id), p]));
 
-  for (const item of items) {
-    const product = productMap.get(String(item.product_id));
+  for (const [pid, qty] of consolidatedQtyMap.entries()) {
+    const product = productMap.get(pid);
     if (!product || !product.is_active) {
-      const err = new Error(`Producto no disponible: ${item.name || item.product_name || item.product_id}`);
+      const err = new Error(`Producto no disponible: ${pid}`);
       err.statusCode = 400;
       throw err;
     }
 
     const availableStock = Math.max(0, (product.stock || 0) - (product.reserved_stock || 0));
-    if (availableStock < item.quantity) {
+    if (availableStock < qty) {
       const err = new Error(`Stock insuficiente o reservado para "${product.name}". Disponible para compra: ${availableStock}`);
       err.statusCode = 400;
       throw err;
@@ -63,14 +140,14 @@ async function createOrderCore({
       throw err;
     }
 
-    const itemTotal = unitPrice * item.quantity;
+    const itemTotal = unitPrice * qty;
     subtotal += itemTotal;
 
     validatedItems.push({
       product_id: product.id,
       product_name: product.name,
       sku: product.sku,
-      quantity: item.quantity,
+      quantity: qty,
       unit_price: unitPrice,
       total_price: itemTotal
     });
@@ -98,7 +175,9 @@ async function createOrderCore({
     }
   }
 
-  const calculatedShippingCost = shipping_cost !== undefined ? Number(shipping_cost) : 15.00;
+  // Always resolve shipping cost strictly from server DB (never trust client shipping_cost)
+  const resolvedShipping = await resolveAuthoritativeShippingMethod(shipping_method, shipping_address, transaction);
+  const calculatedShippingCost = resolvedShipping.cost;
   const baseAmount = Math.max(0, subtotal - discountAmount + calculatedShippingCost);
   const isMercadoPago = payment_method === 'mercadopago';
   const gatewaySurcharge = isMercadoPago ? parseFloat((baseAmount * 0.05).toFixed(2)) : 0.00;
@@ -157,7 +236,7 @@ async function createOrderCore({
     shipping_cost: calculatedShippingCost,
     total,
     shipping_address,
-    shipping_method: shipping_method || 'Envío Express a Domicilio',
+    shipping_method: resolvedShipping.name,
     invoice_info: invoice_info || null,
     payment_method,
     coupon_code: coupon_code || null,
@@ -207,5 +286,6 @@ async function createOrderCore({
 }
 
 module.exports = {
-  createOrderCore
+  createOrderCore,
+  resolveAuthoritativeShippingMethod
 };
