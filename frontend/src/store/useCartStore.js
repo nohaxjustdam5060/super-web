@@ -1,6 +1,17 @@
 import { create } from 'zustand';
 import axiosClient from '../api/axiosClient';
 
+const resolveAvailableStock = (obj) => {
+  if (!obj) return null;
+  if (obj.available_stock !== undefined && obj.available_stock !== null) {
+    return Math.max(0, Number(obj.available_stock));
+  }
+  if (obj.stock !== undefined && obj.stock !== null) {
+    return Math.max(0, Number(obj.stock) - Number(obj.reserved_stock || 0));
+  }
+  return null;
+};
+
 export const useCartStore = create((set, get) => ({
   items: JSON.parse(localStorage.getItem('super_local_cart')) || [],
   isOpen: false,
@@ -16,16 +27,36 @@ export const useCartStore = create((set, get) => ({
       return;
     }
 
+    const reqQty = Math.max(1, parseInt(quantity, 10) || 1);
+    const maxStock = resolveAvailableStock(product);
+    if (maxStock !== null && maxStock <= 0) {
+      return;
+    }
+
     const { items } = get();
     const existingIndex = items.findIndex((i) => i.product_id === product.id || i.id === product.id);
 
     let updatedItems;
+    let deltaToSync = reqQty;
+
     if (existingIndex > -1) {
       updatedItems = [...items];
-      updatedItems[existingIndex].quantity += quantity;
-      updatedItems[existingIndex].total_price = updatedItems[existingIndex].quantity * updatedItems[existingIndex].price;
+      const existingItem = updatedItems[existingIndex];
+      const effectiveMax = maxStock !== null ? maxStock : resolveAvailableStock(existingItem);
+      const desiredQty = existingItem.quantity + reqQty;
+      const finalQty = effectiveMax !== null ? Math.min(desiredQty, effectiveMax) : desiredQty;
+      deltaToSync = Math.max(0, finalQty - existingItem.quantity);
+
+      updatedItems[existingIndex] = {
+        ...existingItem,
+        quantity: finalQty,
+        total_price: finalQty * existingItem.price,
+        ...(effectiveMax !== null ? { stock: effectiveMax, available_stock: effectiveMax } : {})
+      };
     } else {
       const price = Number(product.offer_price || product.price);
+      const finalQty = maxStock !== null ? Math.min(reqQty, maxStock) : reqQty;
+      deltaToSync = finalQty;
       const primaryImg = product.images?.find((img) => img.is_primary)?.image_url || product.images?.[0]?.image_url || product.image_url;
       updatedItems = [
         ...items,
@@ -36,10 +67,11 @@ export const useCartStore = create((set, get) => ({
           slug: product.slug,
           sku: product.sku,
           price,
-          quantity,
-          total_price: price * quantity,
+          quantity: finalQty,
+          total_price: price * finalQty,
           image_url: primaryImg,
-          stock: product.stock
+          stock: maxStock !== null ? maxStock : product.stock,
+          available_stock: maxStock
         }
       ];
     }
@@ -49,23 +81,28 @@ export const useCartStore = create((set, get) => ({
 
     // Sync with backend if user is authenticated (fire-and-forget, zero latency)
     const token = localStorage.getItem('super_access_token');
-    if (token) {
-      axiosClient.post('/cart/add', { product_id: product.id, quantity }).catch(() => {});
+    if (token && deltaToSync > 0) {
+      axiosClient.post('/cart/add', { product_id: product.id, quantity: deltaToSync }).catch(() => {});
     }
   },
 
   updateQuantity: (productId, quantity) => {
-    if (quantity <= 0) {
+    const parsedQty = parseInt(quantity, 10);
+    if (isNaN(parsedQty) || parsedQty <= 0) {
       get().removeItem(productId);
       return;
     }
 
+    let finalQtyForSync = parsedQty;
     const updatedItems = get().items.map((item) => {
       if (item.product_id === productId || item.id === productId) {
+        const maxStock = resolveAvailableStock(item);
+        const clampedQty = maxStock !== null ? Math.min(parsedQty, maxStock) : parsedQty;
+        finalQtyForSync = clampedQty;
         return {
           ...item,
-          quantity,
-          total_price: item.price * quantity
+          quantity: clampedQty,
+          total_price: item.price * clampedQty
         };
       }
       return item;
@@ -77,7 +114,7 @@ export const useCartStore = create((set, get) => ({
     // Sync with backend if user is authenticated (fire-and-forget, zero latency)
     const token = localStorage.getItem('super_access_token');
     if (token) {
-      axiosClient.put(`/cart/item/${productId}`, { quantity }).catch(() => {});
+      axiosClient.put(`/cart/item/${productId}`, { quantity: finalQtyForSync }).catch(() => {});
     }
   },
 

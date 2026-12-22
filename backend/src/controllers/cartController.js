@@ -2,6 +2,11 @@ const { Cart, CartItem, Product, ProductImage } = require('../models');
 const sequelize = require('../config/database');
 const { Op } = require('sequelize');
 
+const getAvailableStock = (product) => {
+  if (!product) return 0;
+  return Math.max(0, Number(product.stock || 0) - Number(product.reserved_stock || 0));
+};
+
 exports.getCart = async (req, res, next) => {
   try {
     let cart;
@@ -35,8 +40,10 @@ exports.getCart = async (req, res, next) => {
     for (const item of (cart.items || [])) {
       const p = item.product;
 
+      const availableStock = getAvailableStock(p);
+
       // Purge products that are inactive or out of stock
-      if (!p || !p.is_active || (p.stock || 0) <= 0) {
+      if (!p || !p.is_active || availableStock <= 0) {
         itemsToPurge.push(item.id);
         warnings.push({
           product_id: p ? p.id : item.product_id,
@@ -48,13 +55,13 @@ exports.getCart = async (req, res, next) => {
       }
 
       let currentQty = item.quantity;
-      if (currentQty > p.stock) {
-        currentQty = p.stock;
+      if (currentQty > availableStock) {
+        currentQty = availableStock;
         warnings.push({
           product_id: p.id,
           name: p.name,
           reason: 'adjusted_to_max',
-          message: `La cantidad de "${p.name}" se ajustó a ${p.stock} según el stock disponible.`
+          message: `La cantidad de "${p.name}" se ajustó a ${availableStock} según el stock disponible.`
         });
         // Silently persist adjusted quantity
         item.quantity = currentQty;
@@ -78,7 +85,8 @@ exports.getCart = async (req, res, next) => {
         quantity: currentQty,
         total_price: activeUnitPrice * currentQty,
         image_url: primaryImage,
-        stock: p.stock
+        stock: availableStock,
+        available_stock: availableStock
       });
     }
 
@@ -176,8 +184,10 @@ exports.syncAndMergeCart = async (req, res, next) => {
     for (const [pid, mergeInfo] of mergedProductQuantities.entries()) {
       const product = productMap.get(pid);
 
+      const availableStock = getAvailableStock(product);
+
       // Rule: If product does not exist, inactive or stock <= 0, purge silently
-      if (!product || !product.is_active || (product.stock || 0) <= 0) {
+      if (!product || !product.is_active || availableStock <= 0) {
         if (mergeInfo.dbItemInstance) {
           itemsToDeleteIds.push(mergeInfo.dbItemInstance.id);
         }
@@ -201,13 +211,13 @@ exports.syncAndMergeCart = async (req, res, next) => {
 
       // Rule: If requested quantity > available stock, clamp to stock max
       let finalQty = mergeInfo.quantity;
-      if (finalQty > product.stock) {
-        finalQty = product.stock;
+      if (finalQty > availableStock) {
+        finalQty = availableStock;
         warnings.push({
           product_id: pid,
           name: product.name,
           reason: 'adjusted_to_max',
-          message: `La cantidad de "${product.name}" se ajustó a ${product.stock} según el stock disponible.`
+          message: `La cantidad de "${product.name}" se ajustó a ${availableStock} según el stock disponible.`
         });
       }
 
@@ -226,7 +236,8 @@ exports.syncAndMergeCart = async (req, res, next) => {
           quantity: finalQty,
           total_price: unitPrice * finalQty,
           image_url: product.images?.find((img) => img.is_primary)?.image_url || product.images?.[0]?.image_url || null,
-          stock: product.stock
+          stock: availableStock,
+          available_stock: availableStock
         });
       } else {
         // Create new item in DB
@@ -247,7 +258,8 @@ exports.syncAndMergeCart = async (req, res, next) => {
           quantity: finalQty,
           total_price: unitPrice * finalQty,
           image_url: product.images?.find((img) => img.is_primary)?.image_url || product.images?.[0]?.image_url || null,
-          stock: product.stock
+          stock: availableStock,
+          available_stock: availableStock
         });
       }
     }
@@ -286,13 +298,19 @@ exports.syncAndMergeCart = async (req, res, next) => {
 exports.addToCart = async (req, res, next) => {
   try {
     const { product_id, quantity = 1 } = req.body;
+    const reqQty = parseInt(quantity, 10);
+
+    if (isNaN(reqQty) || reqQty < 1) {
+      return res.status(400).json({ success: false, message: 'Cantidad inválida' });
+    }
 
     const product = await Product.findByPk(product_id);
     if (!product || !product.is_active) {
       return res.status(404).json({ success: false, message: 'Producto no encontrado' });
     }
 
-    if (product.stock < quantity) {
+    const availableStock = getAvailableStock(product);
+    if (availableStock <= 0) {
       return res.status(400).json({ success: false, message: 'Stock insuficiente' });
     }
 
@@ -317,15 +335,23 @@ exports.addToCart = async (req, res, next) => {
       where: { cart_id: cart.id, product_id }
     });
 
+    const newTotalQty = (item ? item.quantity : 0) + reqQty;
+    if (newTotalQty > availableStock) {
+      return res.status(400).json({
+        success: false,
+        message: `Stock insuficiente. Solo hay ${availableStock} ${availableStock === 1 ? 'unidad disponible' : 'unidades disponibles'}.`
+      });
+    }
+
     if (item) {
-      item.quantity += Number(quantity);
+      item.quantity = newTotalQty;
       item.unit_price = unitPrice;
       await item.save();
     } else {
       item = await CartItem.create({
         cart_id: cart.id,
         product_id,
-        quantity: Number(quantity),
+        quantity: reqQty,
         unit_price: unitPrice
       });
     }
@@ -348,34 +374,46 @@ exports.addToCart = async (req, res, next) => {
 exports.updateQuantity = async (req, res, next) => {
   try {
     const { item_id } = req.params;
-    const { quantity } = req.body;
+    const reqQty = parseInt(req.body?.quantity, 10);
 
-    if (!quantity || quantity <= 0) {
+    if (isNaN(reqQty) || reqQty <= 0) {
       return exports.removeFromCart(req, res, next);
     }
 
-    let item = await CartItem.findByPk(item_id);
-    if (!item && req.user) {
-      // Allow searching by product_id for authenticated user
-      const userCart = await Cart.findOne({ where: { user_id: req.user.id } });
-      if (userCart) {
-        item = await CartItem.findOne({ where: { cart_id: userCart.id, product_id: item_id } });
-      }
+    const userCart = req.user ? await Cart.findOne({ where: { user_id: req.user.id } }) : null;
+    if (!userCart) {
+      return res.status(404).json({ success: false, message: 'Carrito no encontrado' });
+    }
+
+    // Enforce ownership: search strictly within the authenticated user's cart
+    let item = await CartItem.findOne({ where: { id: item_id, cart_id: userCart.id } });
+    if (!item) {
+      item = await CartItem.findOne({ where: { cart_id: userCart.id, product_id: item_id } });
     }
 
     if (!item) {
       return res.status(404).json({ success: false, message: 'Item no encontrado' });
     }
 
-    item.quantity = Number(quantity);
+    const product = await Product.findByPk(item.product_id);
+    if (!product || !product.is_active) {
+      return res.status(400).json({ success: false, message: 'Producto no disponible' });
+    }
+
+    const availableStock = getAvailableStock(product);
+    if (reqQty > availableStock) {
+      return res.status(400).json({
+        success: false,
+        message: `Stock insuficiente. Solo hay ${availableStock} ${availableStock === 1 ? 'unidad disponible' : 'unidades disponibles'}.`
+      });
+    }
+
+    item.quantity = reqQty;
     await item.save();
 
-    const cart = await Cart.findByPk(item.cart_id);
-    if (cart) {
-      cart.abandoned_emails_sent = 0;
-      cart.changed('updatedAt', true);
-      await cart.save();
-    }
+    userCart.abandoned_emails_sent = 0;
+    userCart.changed('updatedAt', true);
+    await userCart.save();
 
     return res.json({ success: true, message: 'Cantidad actualizada', item });
   } catch (error) {

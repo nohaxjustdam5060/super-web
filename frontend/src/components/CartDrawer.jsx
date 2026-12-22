@@ -138,6 +138,10 @@ const CartDrawer = memo(function CartDrawer() {
               <div className="divide-y divide-gray-200">
                 {items.map((item) => {
                   const itemSlug = item.slug || item.product?.slug;
+                  const maxStock = item.available_stock !== undefined && item.available_stock !== null
+                    ? Number(item.available_stock)
+                    : (item.stock !== undefined && item.stock !== null ? Number(item.stock) : null);
+                  const isAtMaxStock = maxStock !== null && item.quantity >= maxStock;
                   return (
                     <div key={item.id || item.product_id} className="flex items-start gap-4 py-5 first:pt-1 last:pb-2 group">
                       <button
@@ -185,8 +189,10 @@ const CartDrawer = memo(function CartDrawer() {
                             <button
                               type="button"
                               onClick={() => updateQuantity(item.product_id || item.id, item.quantity + 1)}
-                              className="px-2.5 py-1.5 hover:bg-gray-100 text-gray-900 transition-colors cursor-pointer"
+                              disabled={isAtMaxStock}
+                              className="px-2.5 py-1.5 hover:bg-gray-100 text-gray-900 transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-white"
                               aria-label="Aumentar cantidad"
+                              title={isAtMaxStock ? 'Stock máximo disponible alcanzado' : 'Aumentar cantidad'}
                             >
                               <Plus className="w-3.5 h-3.5" />
                             </button>

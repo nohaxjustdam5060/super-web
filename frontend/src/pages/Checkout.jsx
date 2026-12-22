@@ -1275,7 +1275,7 @@ export default function Checkout() {
                   /* CASE B: HOME / PROVINCE DELIVERY */
                   <div className="space-y-3 pt-1">
                     <h4 className="font-semibold text-gray-900 text-xs sm:text-sm flex items-center">
-                      <Truck className="w-4 h-4 mr-1.5 text-brand-red shrink-0" /> Datos de Envío y Destinatario
+                       Datos de Envío y Destinatario
                     </h4>
 
                     {/* Saved Principal Address vs Custom Address Selector */}
@@ -1581,7 +1581,7 @@ export default function Checkout() {
                 <button
                   type="submit"
                   disabled={loading || (loadingShippingMethods && shippingMethods.length === 0)}
-                  className="w-full bg-brand-red hover:bg-brand-red-hover text-white font-semibold py-3 px-6 rounded-xl flex items-center justify-center space-x-2 shadow-md transition-transform active:scale-95 text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  className="w-full bg-brand-red hover:bg-brand-red-hover text-white font-semibold py-3 px-6 rounded-xl flex items-center justify-center space-x-2 shadow-md transition-transform active:scale-[0.98] text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
                   <span>Continuar al Paso 2: Comprobante & Pago</span>
                   <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
