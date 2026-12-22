@@ -184,13 +184,11 @@ export default function Home() {
             {/* Gradient Overlay (Reduced opacity for better product visibility) */}
             
             {/* Red Accent Bar */}
-            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-brand-red via-brand-red-accent to-transparent z-10" />
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-brand-red to-fuchsia-400 z-10" />
 
             {/* Content */}
             <div className="space-y-3 max-w-md z-20">
-              <span className="inline-block text-[11px] font-semibold text-white uppercase tracking-widest bg-brand-red/20 border border-brand-red/30 px-3 py-1 rounded-md">
-                LO MÁS NUEVO EN
-              </span>
+              
               <h3 className="text-3xl sm:text-4xl font-semibold tracking-tight leading-none font-heading text-white group-hover:text-brand-red-accent transition-colors duration-200">
                 Tablets & Móviles
               </h3>
@@ -213,13 +211,11 @@ export default function Home() {
             {/* Gradient Overlay (Reduced opacity for better product visibility) */}
             
             {/* Red to Magenta Accent Bar */}
-            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-brand-red via-purple-400 to-transparent z-10" />
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-brand-red to-fuchsia-400 z-10" />
 
             {/* Content */}
             <div className="space-y-3 max-w-md z-20">
-              <span className="inline-block text-[11px] font-semibold text-white uppercase tracking-widest bg-gradient-to-r from-brand-red/25 to-fuchsia-500/25 border border-fuchsia-400/35 px-3 py-1 rounded-md">
-                EQUIPAMIENTO PROFESIONAL
-              </span>
+              
               <h3 className="text-3xl sm:text-4xl font-semibold tracking-tight leading-none font-heading text-gray-100 group-hover:text-purple-100 transition-colors duration-200">
                 Workstations & All in One
               </h3>

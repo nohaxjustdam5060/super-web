@@ -5,19 +5,19 @@ import { ChevronLeft, ChevronRight, ShieldCheck, Truck, CreditCard } from 'lucid
 const SLIDES = [
   {
     id: 1,
-    image: '/images/BANER1.jpg',
+    image: '/images/banner1-reescalado.jpeg',
     alt: 'SuperLaptop Banner 1',
     link: '/catalog'
   },
   {
     id: 2,
-    image: '/images/baner2.jpg',
+    image: '/images/banner2-reescalado.jpeg',
     alt: 'SuperLaptop Banner 2',
     link: '/catalog?category_id=laptops-gaming'
   },
   {
     id: 3,
-    image: '/images/baner-3.jpg',
+    image: '/images/banner3-reescalado.jpeg',
     alt: 'SuperLaptop Banner 3',
     link: '/catalog?is_featured=true'
   }
@@ -54,9 +54,9 @@ export default function HeroCarousel() {
 
   return (
     <div className="w-full relative overflow-hidden bg-slate-950 text-white select-none">
-      {/* Clean Full-Width Advertising Banner Slider Box */}
+      {/* Clean Full-Width Advertising Banner Slider Box (3264x1274 ratio, capped to keep bottom bar visible above the fold) */}
       <div
-        className="w-full relative h-[200px] xs:h-[200px] sm:h-[280px] md:h-[370px] lg:h-[570px] xl:h-[650px] 2xl:h-[710px] overflow-hidden bg-slate-950"
+        className="w-full relative aspect-[3264/1274] min-h-[200px] md:max-h-[calc(100dvh-195px)] overflow-hidden bg-slate-950"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
       >
@@ -83,7 +83,7 @@ export default function HeroCarousel() {
                   alt={slide.alt}
                   loading={index === 0 ? 'eager' : 'lazy'}
                   decoding="async"
-                  className="w-full h-full object-fill object-center"
+                  className="w-full h-full object-cover object-center"
                 />
               </Link>
             </div>

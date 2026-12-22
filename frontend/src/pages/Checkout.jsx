@@ -1045,11 +1045,9 @@ export default function Checkout() {
               <form onSubmit={handleProceedToPaymentStep} className="bg-white p-4 sm:p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
                 <div className="border-b border-gray-100 pb-2.5">
                   <h3 className="text-lg sm:text-xl font-semibold text-gray-900 flex items-center">
-                    <Truck className="w-5 h-5 mr-2 text-brand-red shrink-0" /> 1. Método de Entrega y Datos de Despacho
+                     1. Método de Entrega y Datos de Despacho
                   </h3>
-                  <p className="text-xs text-gray-500 mt-0.5">
-                    Selecciona cómo deseas recibir tu compra antes de completar tus datos.
-                  </p>
+    
                 </div>
 
                 {/* 1.1 SHIPPING METHOD SELECTION (PLACED AT THE TOP) */}
@@ -1175,7 +1173,7 @@ export default function Checkout() {
                     {/* Store Pickup Form Fields */}
                     <div className="space-y-3">
                       <h4 className="font-semibold text-gray-900 text-xs sm:text-sm flex items-center">
-                        <ShieldCheck className="w-4 h-4 mr-1.5 text-brand-red shrink-0" /> Datos de la Persona que Recoge en Tienda
+                        Datos de la Persona que Recoge en Tienda
                       </h4>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
@@ -1594,7 +1592,7 @@ export default function Checkout() {
               <div className="bg-white p-4 sm:p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
                 <div className="flex items-center justify-between border-b border-gray-100 pb-2.5">
                   <h3 className="text-lg sm:text-xl font-semibold text-gray-900 flex items-center">
-                    <CreditCard className="w-5 h-5 mr-2 text-brand-red shrink-0" /> 2. Comprobante & Método de Pago
+                     2. Comprobante & Método de Pago
                   </h3>
                   <button
                     type="button"
