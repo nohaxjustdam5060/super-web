@@ -19,6 +19,10 @@ export default function Register() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg('');
+    if (password.length < 8) {
+      setErrorMsg('La contraseña debe tener al menos 8 caracteres.');
+      return;
+    }
     const res = await register(name, email, password, phone);
     if (res.success) {
       const fromPath = location.state?.from || '/profile';
@@ -102,7 +106,8 @@ export default function Register() {
               <input
                 type={showPassword ? 'text' : 'password'}
                 required
-                placeholder="••••••••"
+                minLength={8}
+                placeholder="Mínimo 8 caracteres"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full bg-gray-50 border border-gray-300 rounded-xl py-3 pl-10 pr-11 text-sm focus:ring-2 focus:ring-brand-red"

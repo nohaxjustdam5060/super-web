@@ -1,7 +1,55 @@
+const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const { User, Address } = require('../models');
 const emailService = require('../services/emailService');
 const { getJwtSecret, getRefreshTokenSecret } = require('../config/jwt');
+
+const REFRESH_COOKIE_NAME = 'super_refresh_token';
+const REFRESH_COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+
+const getCookieOptions = () => ({
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'lax',
+  path: '/api/auth',
+  maxAge: REFRESH_COOKIE_MAX_AGE_MS
+});
+
+const setRefreshCookie = (res, token) => {
+  res.cookie(REFRESH_COOKIE_NAME, token, getCookieOptions());
+};
+
+const clearRefreshCookie = (res) => {
+  const { maxAge, ...clearOpts } = getCookieOptions();
+  res.clearCookie(REFRESH_COOKIE_NAME, clearOpts);
+};
+
+const getCookie = (req, name) => {
+  const cookieHeader = req.headers?.cookie;
+  if (!cookieHeader) return null;
+  const parts = cookieHeader.split(';');
+  for (const part of parts) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    const key = part.slice(0, idx).trim();
+    if (key === name) {
+      return decodeURIComponent(part.slice(idx + 1).trim());
+    }
+  }
+  return null;
+};
+
+const getPasswordFingerprint = (passwordHash) => {
+  return crypto.createHash('sha256').update(String(passwordHash || '')).digest('hex');
+};
+
+const timingSafeEqualString = (a, b) => {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  const bufA = Buffer.from(a, 'utf8');
+  const bufB = Buffer.from(b, 'utf8');
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+};
 
 const generateTokens = (user) => {
   const accessToken = jwt.sign(
@@ -22,17 +70,18 @@ const generateTokens = (user) => {
 exports.register = async (req, res, next) => {
   try {
     const { name, email, password, phone } = req.body;
+    const normalizedEmail = String(email).trim().toLowerCase();
 
-    const existingUser = await User.findOne({ where: { email } });
+    const existingUser = await User.findOne({ where: { email: normalizedEmail } });
     if (existingUser) {
       return res.status(400).json({ success: false, message: 'El correo electrónico ya está registrado.' });
     }
 
     const user = await User.create({
-      name,
-      email,
+      name: String(name).trim(),
+      email: normalizedEmail,
       password_hash: password,
-      phone,
+      phone: phone ? String(phone).trim() : null,
       role: 'cliente'
     });
 
@@ -40,11 +89,13 @@ exports.register = async (req, res, next) => {
     user.refresh_token = tokens.refreshToken;
     await user.save();
 
+    setRefreshCookie(res, tokens.refreshToken);
+
     return res.status(201).json({
       success: true,
       message: 'Usuario registrado exitosamente',
       user: user.toJSON(),
-      ...tokens
+      accessToken: tokens.accessToken
     });
   } catch (error) {
     next(error);
@@ -54,8 +105,9 @@ exports.register = async (req, res, next) => {
 exports.login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
+    const normalizedEmail = email ? String(email).trim().toLowerCase() : '';
 
-    const user = await User.findOne({ where: { email } });
+    const user = await User.findOne({ where: { email: normalizedEmail } });
     if (!user || !user.is_active) {
       return res.status(401).json({ success: false, message: 'Credenciales inválidas o cuenta deshabilitada.' });
     }
@@ -69,11 +121,13 @@ exports.login = async (req, res, next) => {
     user.refresh_token = tokens.refreshToken;
     await user.save();
 
+    setRefreshCookie(res, tokens.refreshToken);
+
     return res.json({
       success: true,
       message: 'Inicio de sesión exitoso',
       user: user.toJSON(),
-      ...tokens
+      accessToken: tokens.accessToken
     });
   } catch (error) {
     next(error);
@@ -82,15 +136,16 @@ exports.login = async (req, res, next) => {
 
 exports.refreshToken = async (req, res, next) => {
   try {
-    const { refreshToken } = req.body;
-    if (!refreshToken) {
-      return res.status(400).json({ success: false, message: 'Refresh token requerido' });
+    const incomingRefreshToken = getCookie(req, REFRESH_COOKIE_NAME) || req.body?.refreshToken;
+    if (!incomingRefreshToken) {
+      return res.status(401).json({ success: false, message: 'Refresh token requerido' });
     }
 
-    const decoded = jwt.verify(refreshToken, getRefreshTokenSecret());
+    const decoded = jwt.verify(incomingRefreshToken, getRefreshTokenSecret());
     const user = await User.findByPk(decoded.id);
 
-    if (!user || user.refresh_token !== refreshToken) {
+    if (!user || !user.is_active || !user.refresh_token || !timingSafeEqualString(user.refresh_token, incomingRefreshToken)) {
+      clearRefreshCookie(res);
       return res.status(401).json({ success: false, message: 'Refresh token inválido' });
     }
 
@@ -98,12 +153,56 @@ exports.refreshToken = async (req, res, next) => {
     user.refresh_token = tokens.refreshToken;
     await user.save();
 
+    setRefreshCookie(res, tokens.refreshToken);
+
     return res.json({
       success: true,
-      ...tokens
+      accessToken: tokens.accessToken,
+      user: user.toJSON()
     });
   } catch (error) {
+    clearRefreshCookie(res);
     return res.status(401).json({ success: false, message: 'Refresh token expirado o inválido' });
+  }
+};
+
+exports.logout = async (req, res, next) => {
+  try {
+    const incomingRefreshToken = getCookie(req, REFRESH_COOKIE_NAME) || req.body?.refreshToken;
+    let userId = null;
+
+    if (incomingRefreshToken) {
+      try {
+        const decoded = jwt.verify(incomingRefreshToken, getRefreshTokenSecret());
+        userId = decoded.id;
+      } catch (_) {
+        // Ignore expired/invalid refresh token; still try Authorization header fallback
+      }
+    }
+
+    if (!userId && req.headers?.authorization?.startsWith('Bearer ')) {
+      try {
+        const bearerToken = req.headers.authorization.split(' ')[1];
+        const decoded = jwt.verify(bearerToken, getJwtSecret());
+        userId = decoded.id;
+      } catch (_) {
+        // Ignore expired/invalid access token
+      }
+    }
+
+    if (userId) {
+      await User.update({ refresh_token: null }, { where: { id: userId } });
+    }
+
+    clearRefreshCookie(res);
+
+    return res.json({
+      success: true,
+      message: 'Sesión cerrada correctamente.'
+    });
+  } catch (error) {
+    clearRefreshCookie(res);
+    next(error);
   }
 };
 
@@ -360,7 +459,10 @@ exports.changePassword = async (req, res, next) => {
     }
 
     user.password_hash = newPassword;
+    user.refresh_token = null;
     await user.save();
+
+    clearRefreshCookie(res);
 
     // Security alert email via Resend
     await emailService.sendEmail({
@@ -393,10 +495,16 @@ exports.forgotPassword = async (req, res, next) => {
   try {
     const { email } = req.body;
     if (email) {
-      const user = await User.findOne({ where: { email } });
+      const normalizedEmail = String(email).trim().toLowerCase();
+      const user = await User.findOne({ where: { email: normalizedEmail } });
       if (user && user.is_active) {
         const resetToken = jwt.sign(
-          { id: user.id, email: user.email, type: 'reset_password' },
+          {
+            id: user.id,
+            email: user.email,
+            type: 'reset_password',
+            pfp: getPasswordFingerprint(user.password_hash)
+          },
           getJwtSecret(),
           { expiresIn: '1h' }
         );
@@ -435,7 +543,7 @@ exports.resetPassword = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'El enlace de recuperación es inválido o ha expirado.' });
     }
 
-    if (decoded.type !== 'reset_password') {
+    if (decoded.type !== 'reset_password' || !decoded.pfp) {
       return res.status(400).json({ success: false, message: 'Token de recuperación no válido.' });
     }
 
@@ -444,8 +552,17 @@ exports.resetPassword = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Usuario no encontrado o deshabilitado.' });
     }
 
+    // Single-use verification: token is only valid while password_hash has not changed
+    const currentFingerprint = getPasswordFingerprint(user.password_hash);
+    if (!timingSafeEqualString(decoded.pfp, currentFingerprint)) {
+      return res.status(400).json({ success: false, message: 'El enlace de recuperación ya fue utilizado o ha expirado.' });
+    }
+
     user.password_hash = password;
+    user.refresh_token = null;
     await user.save();
+
+    clearRefreshCookie(res);
 
     await emailService.sendEmail({
       to: user.email,

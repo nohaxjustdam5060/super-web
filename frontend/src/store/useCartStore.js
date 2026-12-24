@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import axiosClient from '../api/axiosClient';
+import { getAccessToken } from '../api/tokenMemory';
 
 const resolveAvailableStock = (obj) => {
   if (!obj) return null;
@@ -80,7 +81,7 @@ export const useCartStore = create((set, get) => ({
     set({ items: updatedItems, isOpen: true });
 
     // Sync with backend if user is authenticated (fire-and-forget, zero latency)
-    const token = localStorage.getItem('super_access_token');
+    const token = getAccessToken();
     if (token && deltaToSync > 0) {
       axiosClient.post('/cart/add', { product_id: product.id, quantity: deltaToSync }).catch(() => {});
     }
@@ -112,7 +113,7 @@ export const useCartStore = create((set, get) => ({
     set({ items: updatedItems });
 
     // Sync with backend if user is authenticated (fire-and-forget, zero latency)
-    const token = localStorage.getItem('super_access_token');
+    const token = getAccessToken();
     if (token) {
       axiosClient.put(`/cart/item/${productId}`, { quantity: finalQtyForSync }).catch(() => {});
     }
@@ -124,7 +125,7 @@ export const useCartStore = create((set, get) => ({
     set({ items: updatedItems });
 
     // Sync with backend if user is authenticated (fire-and-forget, zero latency)
-    const token = localStorage.getItem('super_access_token');
+    const token = getAccessToken();
     if (token) {
       axiosClient.delete(`/cart/item/${productId}`).catch(() => {});
     }
@@ -135,7 +136,7 @@ export const useCartStore = create((set, get) => ({
     set({ items: [], warnings: [] });
 
     // Sync with backend if user is authenticated (fire-and-forget, zero latency)
-    const token = localStorage.getItem('super_access_token');
+    const token = getAccessToken();
     if (token) {
       axiosClient.delete('/cart/clear').catch(() => {});
     }
@@ -147,7 +148,7 @@ export const useCartStore = create((set, get) => ({
    * Overrides local state with authoritative DB response.
    */
   syncWithBackendOnLogin: async () => {
-    const token = localStorage.getItem('super_access_token');
+    const token = getAccessToken();
     if (!token) return;
 
     try {
@@ -175,7 +176,7 @@ export const useCartStore = create((set, get) => ({
    * Quietly refresh stock and active prices from backend on page load if authenticated
    */
   refreshCartQuietly: async () => {
-    const token = localStorage.getItem('super_access_token');
+    const token = getAccessToken();
     if (!token) return;
 
     try {

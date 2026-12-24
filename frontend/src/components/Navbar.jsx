@@ -355,7 +355,9 @@ export default function Navbar() {
 
   const previewTheme = useThemeStore((state) => state.previewTheme);
   const serverTheme = useThemeStore((state) => state.serverTheme);
-  const activeLogoSrc = getThemeLogo(previewTheme || serverTheme);
+  const activeTheme = previewTheme || serverTheme;
+  const isChristmasTheme = activeTheme === 'christmas';
+  const activeLogoSrc = getThemeLogo(activeTheme);
   const isCheckoutRoute = location.pathname === '/checkout';
 
   if (isCheckoutRoute) {
@@ -421,8 +423,8 @@ export default function Navbar() {
               )}
               <span className="truncate">
                 {announcementIndex === 0
-                  ? <span>Envío Express a <span className='bg-gradient-to-r from-red-700 to-fuchsia-500 bg-clip-text text-transparent font-[900]'>Todo el Perú</span></span> 
-                  : <span>Garantía oficial <span className='bg-gradient-to-r from-red-700 to-fuchsia-500 bg-clip-text text-transparent font-[900]'>12 meses</span></span>}
+                  ? <span>Envío Express a <span className='text-theme-topbar-accent font-[900]'>Todo el Perú</span></span> 
+                  : <span>Garantía oficial <span className='text-theme-topbar-accent font-[900]'>12 meses</span></span>}
               </span>
             </div>
           </div>
@@ -439,7 +441,7 @@ export default function Navbar() {
               }`}
             >
               <Truck className="w-3.5 h-3.5 mr-1.5 text-gray-200 flex-shrink-0 " />
-              <span>Envío Express a <span className='bg-gradient-to-r from-red-700 to-fuchsia-500 bg-clip-text text-transparent font-[900]'>Todo el Perú</span></span>
+              <span>Envío Express a <span className='text-theme-topbar-accent font-[900]'>Todo el Perú</span></span>
             </span>
             <span
               className={`flex items-center text-theme-topbar font-medium whitespace-nowrap transition-all delay-[150ms] ${
@@ -451,7 +453,7 @@ export default function Navbar() {
               }`}
             >
               <ShieldCheck className="w-3.5 h-3.5 mr-1.5 text-gray-200 flex-shrink-0" />
-              <span>Garantía Oficial <span className='bg-gradient-to-r from-red-700 to-fuchsia-500 bg-clip-text text-transparent font-[900]'>12 meses</span></span>
+              <span>Garantía Oficial <span className='text-theme-topbar-accent font-[900]'>12 meses</span></span>
             </span>
           </div>
 
@@ -464,7 +466,10 @@ export default function Navbar() {
               onClick={() => trackWhatsAppClick({ source: 'navbar_header' })}
               className="cursor-pointer transition-colors hover:opacity-70 flex items-center whitespace-nowrap"
             >
-              <Phone className="w-3.5 h-3.5 mr-1.5 text-theme-topbar-icon flex-shrink-0 stroke-[3]" stroke='url(#phone-gradient)' />
+              <Phone
+                className="w-3.5 h-3.5 mr-1.5 text-theme-topbar-icon flex-shrink-0 stroke-[3]"
+                stroke={isChristmasTheme ? 'currentColor' : 'url(#phone-gradient)'}
+              />
               <span><span className='font-[800]'>Atención:</span> {STORE_PHONE_DISPLAY}</span>
             </a>
             {user?.role === 'admin' || user?.role === 'super_admin' ? (
@@ -565,9 +570,9 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Expandable Mobile Search Bar (Recycled SearchAutocomplete logic) */}
+      {/* Expandable Mobile Search Bar (Floating Overlay) */}
       {mobileSearchOpen && (
-        <div className="md:hidden bg-brand-dark border-t border-white/10 px-4 py-3 shadow-xl">
+        <div className="md:hidden absolute left-0 right-0 top-full z-50 bg-theme-header border-t border-white/10 border-b border-slate-800 px-4 py-3 shadow-2xl">
           <SearchAutocomplete
             variant="mobile"
             autoFocus={true}
@@ -579,9 +584,18 @@ export default function Navbar() {
       )}
 
 
-      {/* Mobile Drawer Navigation (Accordion Style) */}
-      {mobileMenuOpen && (
-        <div className="bg-brand-dark border-b border-slate-800 p-4 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto border-t border-slate-800 text-white">
+      {/* Mobile Drawer Navigation (Full-Height Floating Overlay with Smooth Top-Down Animation) */}
+      <div
+        aria-hidden={!mobileMenuOpen}
+        style={{
+          clipPath: mobileMenuOpen ? 'inset(0 0 0 0)' : 'inset(0 0 100% 0)'
+        }}
+        className={`md:hidden absolute left-0 right-0 top-full z-50 bg-theme-header border-t border-slate-800 p-4 space-y-4 shadow-2xl h-[calc(100dvh-100%)] overflow-y-auto overscroll-contain text-white transition-[clip-path,transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          mobileMenuOpen
+            ? 'translate-y-0 opacity-100 pointer-events-auto'
+            : '-translate-y-2 opacity-0 pointer-events-none'
+        }`}
+      >
           {/* Search Mobile (Predictive Live Search with Autocomplete Dropdown) */}
           <SearchAutocomplete
             variant="mobile"
@@ -594,7 +608,7 @@ export default function Navbar() {
             <Link
               to="/catalog"
               onClick={() => setMobileMenuOpen(false)}
-              className={`${hasOffers ? 'flex-1' : 'w-full'} bg-brand-red text-white text-center py-2.5 rounded-xl font-bold text-xs uppercase shadow`}
+              className={`${hasOffers ? 'flex-1' : 'w-full'} bg-brand-red text-white text-center py-3.5 rounded-xl font-bold text-xs uppercase shadow`}
             >
               Todo el Catálogo
             </Link>
@@ -602,7 +616,7 @@ export default function Navbar() {
               <Link
                 to="/catalog?is_featured=true"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex-1 bg-amber-500 text-slate-950 font-black text-center py-2.5 rounded-xl text-xs uppercase shadow"
+                className="flex-1 bg-amber-500 text-slate-950 font-black text-center py-3.5 rounded-xl text-xs uppercase shadow"
               >
                 ⚡ Ofertas
               </Link>
@@ -610,67 +624,105 @@ export default function Navbar() {
           </div>
 
           {/* Categories Accordion */}
-          <div className="space-y-2 pt-2">
-            <h4 className="text-xs font-black uppercase text-slate-400 tracking-wider">Categorías de Productos</h4>
-            {categories.map((parentCat) => {
-              const isExpanded = expandedMobileCategory === parentCat.slug;
-              const hasSubcategories = parentCat.subcategories && parentCat.subcategories.length > 0;
+          <div className="pt-2">
+            <h4 className="text-[11px] font-bold uppercase text-slate-400 tracking-widest mb-2 px-1">
+              Categorías de Productos
+            </h4>
+            <div className="divide-y divide-white/10 border-t border-b border-white/10">
+              {categories.map((parentCat) => {
+                const isExpanded = expandedMobileCategory === parentCat.slug;
+                const hasSubcategories = parentCat.subcategories && parentCat.subcategories.length > 0;
 
-              return (
-                <div key={parentCat.id} className="border border-slate-800 rounded-xl overflow-hidden bg-slate-900/60">
-                  <button
-                    onClick={() => setExpandedMobileCategory(isExpanded ? null : parentCat.slug)}
-                    className="w-full p-3 bg-slate-800/80 flex items-center justify-between text-xs font-bold text-white active:bg-slate-800"
-                  >
-                    <span className="flex items-center">
-                      <DynamicIcon item={parentCat} className="w-4 h-4 mr-2 text-brand-red-accent" />
-                      {parentCat.name}
-                    </span>
+                return (
+                  <div key={parentCat.id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (hasSubcategories) {
+                          setExpandedMobileCategory(isExpanded ? null : parentCat.slug);
+                        } else {
+                          handleSubcategoryClick(parentCat.slug);
+                        }
+                      }}
+                      className="w-full py-5 px-2 flex items-center justify-between text-sm font-semibold text-white hover:text-slate-200 transition-colors cursor-pointer"
+                    >
+                      <span>{parentCat.name}</span>
+                      {hasSubcategories && (
+                        <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0 ${isExpanded ? 'rotate-180 text-white' : ''}`} />
+                      )}
+                    </button>
+
                     {hasSubcategories && (
-                      <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${isExpanded ? 'rotate-180 text-white' : ''}`} />
-                    )}
-                  </button>
-
-                  {isExpanded && hasSubcategories && (
-                    <div className="p-3 bg-slate-900 space-y-2 border-t border-slate-800">
-                      <button
-                        onClick={() => handleSubcategoryClick(parentCat.slug)}
-                        className="w-full text-left text-xs font-extrabold text-brand-red-accent py-1 hover:underline"
+                      <div
+                        className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${
+                          isExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'
+                        }`}
+                        aria-hidden={!isExpanded}
                       >
-                        Ver todo en {parentCat.name} →
-                      </button>
-                      {parentCat.subcategories.map((sub) => {
-                        const subImg = getCategoryImage(sub);
-                        return (
-                          <button
-                            key={sub.id}
-                            onClick={() => handleSubcategoryClick(sub.slug)}
-                            className="w-full text-left text-xs font-semibold text-slate-300 py-2.5 px-3 hover:bg-slate-800/90 rounded-lg flex items-center justify-between transition-colors group"
-                          >
-                            <span className="flex items-center gap-2.5 min-w-0">
-                              {subImg ? (
-                                <span className="w-7 h-7 rounded-md bg-white p-0.5 flex items-center justify-center shrink-0 overflow-hidden">
-                                  <img src={subImg} alt={sub.name} className="w-full h-full object-contain" />
-                                </span>
-                              ) : (
-                                <span className="p-1.5 rounded-md bg-slate-800 text-slate-400 group-hover:text-brand-red-accent group-hover:bg-slate-700 transition-colors shrink-0">
-                                  <DynamicIcon item={sub} className="w-3.5 h-3.5" />
-                                </span>
-                              )}
-                              <span className="truncate">{sub.name}</span>
-                            </span>
-                            <ChevronRight className="w-3.5 h-3.5 text-slate-600 group-hover:text-slate-300 shrink-0 ml-2" />
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                        <div className="overflow-hidden">
+                          <div className="pb-3 pt-1 pl-2 space-y-1.5">
+                            {parentCat.subcategories.map((sub) => {
+                              const subImg = getCategoryImage(sub);
+                              return (
+                                <button
+                                  key={sub.id}
+                                  type="button"
+                                  tabIndex={isExpanded ? 0 : -1}
+                                  onClick={() => handleSubcategoryClick(sub.slug)}
+                                  className="w-full text-left text-xs font-medium text-slate-300 py-2.5 px-2 hover:bg-white/5 rounded-lg flex items-center justify-between transition-colors group cursor-pointer"
+                                >
+                                  <span className="flex items-center gap-2.5 min-w-0">
+                                    {subImg ? (
+                                      <span className="w-7 h-7 rounded-md bg-white p-0.5 flex items-center justify-center shrink-0 overflow-hidden">
+                                        <img src={subImg} alt={sub.name} className="w-full h-full object-contain" />
+                                      </span>
+                                    ) : (
+                                      <span className="p-1.5 rounded-md bg-slate-800 text-slate-400 group-hover:text-brand-red-accent group-hover:bg-slate-700 transition-colors shrink-0">
+                                        <DynamicIcon item={sub} className="w-3.5 h-3.5" />
+                                      </span>
+                                    )}
+                                    <span className="truncate">{sub.name}</span>
+                                  </span>
+                                  <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-slate-300 shrink-0 ml-2" />
+                                </button>
+                              );
+                            })}
+                            <button
+                              type="button"
+                              tabIndex={isExpanded ? 0 : -1}
+                              onClick={() => handleSubcategoryClick(parentCat.slug)}
+                              className="w-full text-left text-xs font-bold text-brand-red-accent py-2 px-2 hover:underline cursor-pointer"
+                            >
+                              Ver todo en {parentCat.name} →
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Customer Support WhatsApp Button */}
+          <div className="pt-2">
+            <a
+              href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hola, tengo una consulta sobre un producto en ${STORE_NAME}`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => {
+                trackWhatsAppClick({ source: 'navbar_mobile_menu' });
+                setMobileMenuOpen(false);
+              }}
+              className="w-full py-2.5 px-4 rounded-md border border-white/25 bg-transparent hover:bg-white/5 text-white flex items-center justify-center gap-2.5 text-sm font-semibold transition-colors"
+            >
+              <Phone className="w-4 h-4 text-brand-red-accent shrink-0" />
+              <span>Atención al Cliente</span>
+              
+            </a>
           </div>
         </div>
-      )}
     </header>
 
       {/* Navigation Sub-Bar & Centered Full-Width Mega-Menu */}

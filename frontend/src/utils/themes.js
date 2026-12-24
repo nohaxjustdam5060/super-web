@@ -27,3 +27,28 @@ export function getThemeLogo(theme) {
   const found = STORE_THEMES.find((t) => t.id === theme);
   return found?.logoPath || DEFAULT_LOGO_PATH;
 }
+
+/**
+ * Dispatches a festive firework burst at an element's center or {x, y} coordinates,
+ * strictly when the active store theme is 'christmas'.
+ */
+export function triggerChristmasFirework(target) {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  if (document.documentElement.getAttribute('data-theme') !== 'christmas') return;
+
+  let x = window.innerWidth / 2;
+  let y = window.innerHeight / 2;
+
+  if (target && typeof target.getBoundingClientRect === 'function') {
+    const rect = target.getBoundingClientRect();
+    if (rect.width > 0 || rect.height > 0) {
+      x = rect.left + rect.width / 2;
+      y = rect.top + rect.height / 2;
+    }
+  } else if (target && typeof target.x === 'number' && typeof target.y === 'number') {
+    x = target.x;
+    y = target.y;
+  }
+
+  window.dispatchEvent(new CustomEvent('christmas:firework', { detail: { x, y } }));
+}

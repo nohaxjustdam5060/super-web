@@ -527,13 +527,13 @@ export default function Catalog() {
           ))}
         </nav>
 
-        {/* 2. Main Row: Title + Minimalist Count Badge */}
-        <div className="flex items-center flex-wrap gap-2.5 sm:gap-3 pt-1">
+        {/* 2. Main Row: Title + Inline Count */}
+        <div className="flex items-baseline flex-wrap gap-2 pt-1">
           <h1 className="text-2xl sm:text-3xl font-medium tracking-tight text-slate-900">
             {getDynamicTitle()}
           </h1>
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200/60">
-            {total === 1 ? '1 producto' : `${total.toLocaleString('es-PE')} productos`}
+          <span className="text-sm sm:text-base font-normal text-slate-500">
+            ({total === 1 ? '1 producto' : `${total.toLocaleString('es-PE')} productos`})
           </span>
         </div>
       </div>

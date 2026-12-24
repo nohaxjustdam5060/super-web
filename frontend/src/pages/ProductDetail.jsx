@@ -12,6 +12,7 @@ import ProductDetailSkeleton from '../components/ProductDetailSkeleton';
 import axiosClient from '../api/axiosClient';
 import { generateWhatsAppOrderUrl } from '../utils/whatsappMessage';
 import { trackWhatsAppClick } from '../utils/analytics';
+import { triggerChristmasFirework } from '../utils/themes';
 import {
   SITE_URL,
   setCanonicalAndMeta,
@@ -765,8 +766,9 @@ export default function ProductDetail() {
             {/* Buy Now Button (Primary brand-red solid CTA) */}
             <button
               type="button"
-              onClick={() => {
+              onClick={(e) => {
                 if (!canPurchase) return;
+                triggerChristmasFirework(e.currentTarget);
                 addItem(product, 1);
                 closeCart();
                 navigate('/checkout');

@@ -47,6 +47,8 @@ function ProtectedAdminRoute({ children }) {
 export default function App() {
   const location = useLocation();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const authInitialized = useAuthStore((state) => state.authInitialized);
+  const initAuth = useAuthStore((state) => state.initAuth);
   const refreshCartQuietly = useCartStore((state) => state.refreshCartQuietly);
   const serverTheme = useThemeStore((state) => state.serverTheme);
   const previewTheme = useThemeStore((state) => state.previewTheme);
@@ -81,12 +83,17 @@ export default function App() {
     trackPageView(`${location.pathname}${location.search}`, document.title);
   }, [location.pathname, location.search]);
 
+  // Hydrate in-memory accessToken from HttpOnly refresh cookie on initial app load
+  useEffect(() => {
+    initAuth();
+  }, [initAuth]);
+
   // Quietly validate cart stock and prices against DB on initial app load if logged in
   useEffect(() => {
-    if (isAuthenticated) {
+    if (authInitialized && isAuthenticated) {
       refreshCartQuietly();
     }
-  }, [isAuthenticated, refreshCartQuietly]);
+  }, [authInitialized, isAuthenticated, refreshCartQuietly]);
 
   return (
     <div className="min-h-screen flex flex-col justify-between bg-gray-50 text-slate-900 font-sans">

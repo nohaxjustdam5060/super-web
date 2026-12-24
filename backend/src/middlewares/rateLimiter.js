@@ -57,4 +57,15 @@ const catalogLimiter = rateLimit({
   }
 });
 
-module.exports = { authLimiter, apiLimiter, catalogLimiter };
+const claimLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutos
+  max: 5, // Máximo 5 reclamos por IP cada 15 minutos
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Has enviado demasiados reclamos en poco tiempo. Por favor intenta nuevamente en 15 minutos.'
+  }
+});
+
+module.exports = { authLimiter, apiLimiter, catalogLimiter, claimLimiter };

@@ -1,19 +1,47 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { WHATSAPP_NUMBER, STORE_NAME } from '../utils/whatsappMessage';
 import { trackWhatsAppClick } from '../utils/analytics';
+import { useThemeStore } from '../store/useThemeStore';
+import { triggerChristmasFirework } from '../utils/themes';
 
 export default function WhatsAppButton() {
+  const buttonRef = useRef(null);
+  const previewTheme = useThemeStore((state) => state.previewTheme);
+  const serverTheme = useThemeStore((state) => state.serverTheme);
+  const isChristmas = (previewTheme || serverTheme) === 'christmas';
+
   const defaultMessage = `Hola, tengo una consulta sobre un producto en ${STORE_NAME}`;
   const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(defaultMessage)}`;
 
+  useEffect(() => {
+    if (!isChristmas) return undefined;
+
+    const initialTimer = setTimeout(() => {
+      if (buttonRef.current) triggerChristmasFirework(buttonRef.current);
+    }, 2500);
+
+    const interval = setInterval(() => {
+      if (buttonRef.current) triggerChristmasFirework(buttonRef.current);
+    }, 9000);
+
+    return () => {
+      clearTimeout(initialTimer);
+      clearInterval(interval);
+    };
+  }, [isChristmas]);
+
   return (
     <a
+      ref={buttonRef}
       href={whatsappUrl}
       target="_blank"
       rel="noopener noreferrer"
-      onClick={() => trackWhatsAppClick({ source: 'floating_button' })}
+      onClick={(e) => {
+        triggerChristmasFirework(e.currentTarget);
+        trackWhatsAppClick({ source: 'floating_button' });
+      }}
       aria-label="Contactar por WhatsApp"
-      className="fixed bottom-6 right-6 z-40 group flex items-center justify-center"
+      className="fixed bottom-6 right-6 z-[55] group flex items-center justify-center"
     >
       {/* Pulse ring background animation */}
       <span className="absolute inset-0 rounded-full bg-[#25D366] opacity-30 animate-ping" />

@@ -168,6 +168,8 @@
   --theme-topbar-bg: #0F172A;
   --theme-topbar-text: #D1D5DB;
   --theme-topbar-icon: #9E1B26;
+  --theme-topbar-accent-from: #B91C1C;
+  --theme-topbar-accent-to: #D946EF;
   --theme-surface-bg: #0F172A;
   --theme-header-border: rgba(255, 255, 255, 0.1);
 }
@@ -177,6 +179,8 @@
   --theme-topbar-bg: #9E1B26;
   --theme-topbar-text: #FFFFFF;
   --theme-topbar-icon: #FFFFFF;
+  --theme-topbar-accent-from: #86EFAC;
+  --theme-topbar-accent-to: #FDE047;
   --theme-surface-bg: #0F172A;
   --theme-header-border: rgba(255, 255, 255, 0.1);
 }
@@ -192,6 +196,13 @@
 
 .text-theme-topbar {
   color: var(--theme-topbar-text);
+}
+
+.text-theme-topbar-accent {
+  background-image: linear-gradient(to right, var(--theme-topbar-accent-from), var(--theme-topbar-accent-to));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .text-theme-topbar-icon {

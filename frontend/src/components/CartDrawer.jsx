@@ -4,6 +4,7 @@ import { X, Trash2, Plus, Minus, ShoppingCart, ArrowRight, MessageSquare, AlertC
 import { useCartStore } from '../store/useCartStore';
 import { generateWhatsAppOrderUrl } from '../utils/whatsappMessage';
 import { trackWhatsAppClick } from '../utils/analytics';
+import { triggerChristmasFirework } from '../utils/themes';
 import ProductImage from './ProductImage';
 
 const CartDrawer = memo(function CartDrawer() {
@@ -48,7 +49,7 @@ const CartDrawer = memo(function CartDrawer() {
 
   return (
     <div
-      className={`fixed inset-0 z-50 overflow-hidden transition-all duration-300 ${
+      className={`fixed inset-0 z-[70] overflow-hidden transition-all duration-300 ${
         isOpen
           ? 'visible pointer-events-auto'
           : 'invisible pointer-events-none delay-200'
@@ -225,7 +226,11 @@ const CartDrawer = memo(function CartDrawer() {
               
               <div className="space-y-2 pt-1">
                 <button
-                  onClick={() => { closeCart(); navigate('/checkout'); }}
+                  onClick={(e) => {
+                    triggerChristmasFirework(e.currentTarget);
+                    closeCart();
+                    navigate('/checkout');
+                  }}
                   className="w-full bg-brand-red hover:bg-brand-red-hover text-white font-medium py-3 px-4 rounded-lg flex items-center justify-center space-x-2 shadow-sm transition-colors text-sm cursor-pointer"
                 >
                   <span>Proceder al Checkout</span>
