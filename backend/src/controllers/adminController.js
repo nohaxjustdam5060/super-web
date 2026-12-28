@@ -489,11 +489,15 @@ exports.updateThemeSetting = async (req, res, next) => {
       details: { theme: requestedTheme }
     });
 
+    const themeMessages = {
+      christmas: 'Tema Navidad activado para toda la tienda.',
+      fiestas_patrias: 'Tema Fiestas Patrias activado para toda la tienda.',
+      default: 'Tema Estándar restaurado para toda la tienda.'
+    };
+
     return res.json({
       success: true,
-      message: requestedTheme === 'christmas'
-        ? 'Tema Navidad activado para toda la tienda.'
-        : 'Tema Estándar restaurado para toda la tienda.',
+      message: themeMessages[requestedTheme] || themeMessages.default,
       theme: requestedTheme
     });
   } catch (error) {

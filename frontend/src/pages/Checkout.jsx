@@ -5,6 +5,8 @@ import { useCartStore } from '../store/useCartStore';
 import { useAuthStore } from '../store/useAuthStore';
 import CheckoutButton from '../components/CheckoutButton';
 import PaymentBadges from '../components/PaymentBadges';
+import ProductImage from '../components/ProductImage';
+import { triggerChristmasFirework } from '../utils/themes';
 import { WHATSAPP_NUMBER, STORE_NAME } from '../utils/whatsappMessage';
 import { trackBankTransferOrder, trackWhatsAppVoucher } from '../utils/analytics';
 import axiosClient from '../api/axiosClient';
@@ -214,6 +216,12 @@ export default function Checkout() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   const [step, setStep] = useState(1); // 1: Envío, 2: Comprobante & Pago
+  const hasNavigatedStepRef = useRef(false);
+
+  const goToStep = (nextStep) => {
+    hasNavigatedStepRef.current = true;
+    setStep(nextStep);
+  };
   const [loading, setLoading] = useState(false);
   const [createdOrder, setCreatedOrder] = useState(null);
   const [paymentSuccess, setPaymentSuccess] = useState(false);
@@ -692,8 +700,8 @@ export default function Checkout() {
       }));
     }
 
-    // Instant transition (0ms): purely client-side state
-    setStep(2);
+    // Smooth transition to Step 2
+    goToStep(2);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -810,7 +818,7 @@ export default function Checkout() {
       <div className="flex items-center justify-center space-x-4 max-w-xl mx-auto">
         <button
           type="button"
-          onClick={() => step === 2 && setStep(1)}
+          onClick={() => step === 2 && goToStep(1)}
           disabled={step !== 2}
           className={`flex items-center space-x-2 text-sm font-semibold text-brand-red transition-colors duration-200 ${step === 2 ? 'cursor-pointer' : 'cursor-default'}`}
         >
@@ -864,7 +872,7 @@ export default function Checkout() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
               <div>
                 <p className="font-semibold text-slate-900 text-sm flex items-center">
-                  <Building2 className="w-4 h-4 mr-2 text-brand-red" /> Cuentas Bancarias Oficiales
+                   Cuentas Bancarias Oficiales
                 </p>
                 <p className="text-[11px] text-gray-500 mt-0.5">
                   Titular: <strong className="text-gray-800 font-medium">SUPERLAPTOP S.A.C</strong> · RUC: <strong className="text-gray-800 font-medium">20609242575</strong>
@@ -1042,7 +1050,13 @@ export default function Checkout() {
           <div className="lg:col-span-2 space-y-6">
             {step === 1 ? (
               /* STEP 1: SHIPPING METHOD (TOP) & CONDITIONAL ADDRESS FORM */
-              <form onSubmit={handleProceedToPaymentStep} className="bg-white p-4 sm:p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
+              <form
+                key="checkout-step-1"
+                onSubmit={handleProceedToPaymentStep}
+                className={`bg-white p-4 sm:p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4 ${
+                  hasNavigatedStepRef.current ? 'animate-step-backward' : ''
+                }`}
+              >
                 <div className="border-b border-gray-100 pb-2.5">
                   <h3 className="text-lg sm:text-xl font-semibold text-gray-900 flex items-center">
                      1. Método de Entrega y Datos de Despacho
@@ -1150,7 +1164,7 @@ export default function Checkout() {
                   </div>
                 ) : isPickup ? (
                   /* CASE A: STORE PICKUP */
-                  <div className="space-y-3.5 pt-1">
+                  <div key="pickup-form" className="space-y-3.5 pt-1 animate-soft-enter">
                     {/* Store Physical Info Card (Minimalist compact layout) */}
                     <div className="bg-white border border-gray-200 rounded-xl px-4 py-3 space-y-1">
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1273,7 +1287,7 @@ export default function Checkout() {
                   </div>
                 ) : (
                   /* CASE B: HOME / PROVINCE DELIVERY */
-                  <div className="space-y-3 pt-1">
+                  <div key="delivery-form" className="space-y-3 pt-1 animate-soft-enter">
                     <h4 className="font-semibold text-gray-900 text-xs sm:text-sm flex items-center">
                        Datos de Envío y Destinatario
                     </h4>
@@ -1581,7 +1595,7 @@ export default function Checkout() {
                 <button
                   type="submit"
                   disabled={loading || (loadingShippingMethods && shippingMethods.length === 0)}
-                  className="w-full bg-brand-red hover:bg-brand-red-hover text-white font-semibold py-3 px-6 rounded-xl flex items-center justify-center space-x-2 shadow-md transition-transform active:scale-[0.98] text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  className="w-full bg-brand-red hover:bg-brand-red-hover text-white font-semibold py-3 px-6 rounded-xl flex items-center justify-center space-x-2 shadow-md transition-transform active:scale-[0.98] text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer btn-patria-cta"
                 >
                   <span>Continuar al Paso 2: Comprobante & Pago</span>
                   <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -1589,14 +1603,17 @@ export default function Checkout() {
               </form>
             ) : (
               /* STEP 2: INVOICE SELECTOR & PAYMENT METHOD */
-              <div className="bg-white p-4 sm:p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
+              <div
+                key="checkout-step-2"
+                className="bg-white p-4 sm:p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4 animate-step-forward"
+              >
                 <div className="flex items-center justify-between border-b border-gray-100 pb-2.5">
                   <h3 className="text-lg sm:text-xl font-semibold text-gray-900 flex items-center">
                      2. Comprobante & Método de Pago
                   </h3>
                   <button
                     type="button"
-                    onClick={() => setStep(1)}
+                    onClick={() => goToStep(1)}
                     className="text-xs text-brand-red font-medium hover:underline flex items-center bg-red-50 px-2.5 py-1.5 rounded-xl border border-red-100 transition-colors hover:bg-red-100 cursor-pointer"
                   >
                     <ArrowLeft className="w-3.5 h-3.5 mr-1" /> Volver a Envío
@@ -2003,49 +2020,53 @@ export default function Checkout() {
                   </div>
                 ) : (
                   /* OPTION B: BANK TRANSFER DETAILS & RESERVATION */
-                  <div className="bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200 space-y-3">
-                    <div className="flex items-center space-x-2 text-brand-red">
-                      <Building2 className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-                      <h4 className="font-semibold text-xs sm:text-sm">Cuentas Bancarias Oficiales</h4>
-                    </div>
-
-                    <div className="bg-white p-2.5 sm:p-3 rounded-xl border border-gray-200 text-[11px] text-gray-600 space-y-0.5">
-                      <p><strong>Titular:</strong> SUPERLAPTOP S.A.C</p>
-                      <p><strong>RUC:</strong> 20609242575</p>
+                  <div key="bank-transfer-panel" className="border-t border-gray-200 pt-4 space-y-4 animate-soft-enter">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gray-200">
+                      <h4 className="font-semibold text-xs sm:text-sm text-gray-900">
+                        Cuentas Bancarias Oficiales
+                      </h4>
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-gray-600">
+                        <span><strong className="text-gray-900">Titular:</strong> SUPERLAPTOP S.A.C</span>
+                        <span><strong className="text-gray-900">RUC:</strong> 20609242575</span>
+                      </div>
                     </div>
 
                     <p className="text-xs text-gray-600">
                       Realiza la transferencia por el monto exacto de <strong className="text-brand-red font-semibold">S/ {total.toFixed(2)}</strong> a cualquiera de nuestras cuentas oficiales:
                     </p>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                      <div className="bg-white p-2.5 rounded-xl border border-gray-200 shadow-xs space-y-0.5">
-                        <p className="font-semibold text-brand-blue">BCP Soles</p>
-                        <p className="font-mono text-gray-800 text-[11px]">Cta: 191-9899662-0-83</p>
-                        <p className="text-[10px] text-gray-400 font-mono">CCI: 00219100989966208351</p>
+                    <div className="border-y border-gray-200 divide-y divide-gray-200 text-xs">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-gray-200">
+                        <div className="py-3 sm:pr-4 space-y-0.5">
+                          <p className="font-semibold text-brand-blue">BCP Soles</p>
+                          <p className="font-mono text-gray-800 text-[11px]">Cta: 191-9899662-0-83</p>
+                          <p className="text-[10px] text-gray-400 font-mono">CCI: 00219100989966208351</p>
+                        </div>
+                        <div className="py-3 sm:pl-4 space-y-0.5">
+                          <p className="font-semibold text-blue-800">BBVA Soles</p>
+                          <p className="font-mono text-gray-800 text-[11px]">Cta: 0011-0175-0100082392</p>
+                          <p className="text-[10px] text-gray-400 font-mono">CCI: 01117500010008239270</p>
+                        </div>
                       </div>
-                      <div className="bg-white p-2.5 rounded-xl border border-gray-200 shadow-xs space-y-0.5">
-                        <p className="font-semibold text-blue-800">BBVA Soles</p>
-                        <p className="font-mono text-gray-800 text-[11px]">Cta: 0011-0175-0100082392</p>
-                        <p className="text-[10px] text-gray-400 font-mono">CCI: 01117500010008239270</p>
-                      </div>
-                      <div className="bg-white p-2.5 rounded-xl border border-gray-200 shadow-xs space-y-0.5">
-                        <p className="font-semibold text-emerald-700">Interbank Soles</p>
-                        <p className="font-mono text-gray-800 text-[11px]">Cta: 200-3004056157</p>
-                        <p className="text-[10px] text-gray-400 font-mono">CCI: 003-200-003004056157-30</p>
-                      </div>
-                      <div className="bg-white p-2.5 rounded-xl border border-gray-200 shadow-xs space-y-0.5">
-                        <p className="font-semibold text-brand-blue">BCP Dólares</p>
-                        <p className="font-mono text-gray-800 text-[11px]">Cta: 1919944889131</p>
-                        <p className="text-[10px] text-gray-400 font-mono">CCI: 00219100994488913159</p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-gray-200">
+                        <div className="py-3 sm:pr-4 space-y-0.5">
+                          <p className="font-semibold text-emerald-700">Interbank Soles</p>
+                          <p className="font-mono text-gray-800 text-[11px]">Cta: 200-3004056157</p>
+                          <p className="text-[10px] text-gray-400 font-mono">CCI: 003-200-003004056157-30</p>
+                        </div>
+                        <div className="py-3 sm:pl-4 space-y-0.5">
+                          <p className="font-semibold text-brand-blue">BCP Dólares</p>
+                          <p className="font-mono text-gray-800 text-[11px]">Cta: 1919944889131</p>
+                          <p className="text-[10px] text-gray-400 font-mono">CCI: 00219100994488913159</p>
+                        </div>
                       </div>
                     </div>
 
-                    <div className="bg-amber-50 border border-amber-200 p-2.5 sm:p-3 rounded-xl text-xs text-amber-800 space-y-1">
-                      <p className="font-medium flex items-center">
-                        <Clock className="w-3.5 h-3.5 mr-1 text-amber-600 shrink-0" /> Reserva garantizada por 4 horas
+                    <div className="bg-gray-100 rounded-none shadow-none border-0 px-4 py-3.5 text-xs text-gray-900 space-y-1">
+                      <p className="font-semibold text-gray-900 flex items-center">
+                        <Clock className="w-3.5 h-3.5 mr-1.5 text-gray-900 shrink-0" strokeWidth={1.75} /> Reserva garantizada por 4 horas
                       </p>
-                      <p className="text-[11px] text-amber-700 leading-snug">
+                      <p className="text-[11px] text-gray-700 leading-snug">
                         Una vez generada la orden, tus productos quedarán reservados durante 4 horas. Envía tu voucher adjuntando el número de orden por WhatsApp para la verificación inmediata.
                       </p>
                     </div>
@@ -2059,9 +2080,12 @@ export default function Checkout() {
 
                     <button
                       type="button"
-                      onClick={handleConfirmBankTransfer}
+                      onClick={(e) => {
+                        triggerChristmasFirework(e.currentTarget);
+                        handleConfirmBankTransfer();
+                      }}
                       disabled={loading}
-                      className="w-full bg-brand-red hover:bg-brand-red-hover text-white font-semibold py-3 px-6 rounded-xl flex items-center justify-center space-x-2 shadow-md transition-transform active:scale-95 text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                      className="w-full bg-brand-red hover:bg-brand-red-hover text-white font-semibold py-3 px-6 rounded-xl flex items-center justify-center space-x-2 shadow-md transition-transform active:scale-95 text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer btn-patria-cta"
                     >
                       <Building2 className="w-4 h-4 sm:w-5 sm:h-5" />
                       <span>Confirmar Pedido por Transferencia</span>
@@ -2078,14 +2102,34 @@ export default function Checkout() {
               Resumen de la Orden
             </h3>
 
-            <div className="space-y-3 max-h-60 overflow-y-auto pr-2">
+            <div className="space-y-3.5 max-h-64 overflow-y-auto pt-2 pr-1.5">
               {items.map((item) => (
-                <div key={item.id} className="flex justify-between items-center text-xs">
-                  <div className="truncate pr-2">
-                    <p className="font-medium text-gray-900 truncate">{item.name}</p>
-                    <p className="text-gray-500">Cant: {item.quantity} x S/ {Number(item.price).toFixed(2)}</p>
+                <div key={item.product_id || item.id} className="flex items-center justify-between gap-3 text-xs">
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <div className="relative shrink-0">
+                      <div className="w-14 h-14 rounded-xl border border-gray-200 bg-white p-1 flex items-center justify-center overflow-hidden">
+                        <ProductImage
+                          src={item.image_url}
+                          alt={item.name}
+                          className="w-full h-full object-contain"
+                          size="sm"
+                          fallbackText="Sin imagen"
+                        />
+                      </div>
+                      <span
+                        className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1.5 rounded-full bg-brand-red text-white text-[10px] font-bold flex items-center justify-center shadow-sm ring-2 ring-white"
+                        aria-label={`Cantidad: ${item.quantity}`}
+                      >
+                        {item.quantity}
+                      </span>
+                    </div>
+                    <p className="font-medium text-gray-900 line-clamp-2 leading-snug min-w-0">
+                      {item.name}
+                    </p>
                   </div>
-                  <span className="font-semibold text-gray-900">S/ {(item.quantity * item.price).toFixed(2)}</span>
+                  <span className="font-semibold text-gray-900 whitespace-nowrap shrink-0">
+                    S/ {(item.quantity * Number(item.price)).toFixed(2)}
+                  </span>
                 </div>
               ))}
             </div>

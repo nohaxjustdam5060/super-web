@@ -231,7 +231,7 @@ const CartDrawer = memo(function CartDrawer() {
                     closeCart();
                     navigate('/checkout');
                   }}
-                  className="w-full bg-brand-red hover:bg-brand-red-hover text-white font-medium py-3 px-4 rounded-lg flex items-center justify-center space-x-2 shadow-sm transition-colors text-sm cursor-pointer"
+                  className="w-full bg-brand-red hover:bg-brand-red-hover text-white font-medium py-3 px-4 rounded-lg flex items-center justify-center space-x-2 shadow-sm transition-colors text-sm cursor-pointer btn-patria-cta"
                 >
                   <span>Proceder al Checkout</span>
                   <ArrowRight className="w-4 h-4" />

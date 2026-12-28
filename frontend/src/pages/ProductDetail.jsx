@@ -776,7 +776,7 @@ export default function ProductDetail() {
               disabled={!canPurchase}
               className={`w-full font-semibold py-2.5 sm:py-3.5 px-3 sm:px-6 rounded-md flex items-center justify-center space-x-2 shadow-lg transition-transform text-[11px] sm:text-xs md:text-sm text-center leading-tight whitespace-normal break-words min-h-[44px] ${
                 canPurchase
-                  ? 'bg-brand-red hover:bg-brand-red-hover text-white cursor-pointer active:scale-95'
+                  ? 'bg-brand-red hover:bg-brand-red-hover text-white cursor-pointer active:scale-95 btn-patria-cta'
                   : 'bg-gray-200 text-gray-400 cursor-not-allowed opacity-60 pointer-events-none shadow-none'
               }`}
             >

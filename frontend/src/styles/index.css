@@ -116,6 +116,51 @@
   animation: fadeIn 0.3s ease-out both;
 }
 
+@keyframes softEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-soft-enter {
+  animation: softEnter 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes stepForward {
+  0% {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes stepBackward {
+  0% {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-step-forward {
+  animation: stepForward 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-step-backward {
+  animation: stepBackward 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 /* Dual Range Slider Custom Thumb Styling */
 .range-slider-thumb::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -183,6 +228,82 @@
   --theme-topbar-accent-to: #FDE047;
   --theme-surface-bg: #0F172A;
   --theme-header-border: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="fiestas_patrias"] {
+  --theme-header-bg: #0F172A;
+  --theme-topbar-bg: #9E1B26;
+  --theme-topbar-text: #FFFFFF;
+  --theme-topbar-icon: #FFFFFF;
+  --theme-topbar-accent-from: #FFFFFF;
+  --theme-topbar-accent-to: #FDE047;
+  --theme-surface-bg: #0F172A;
+  --theme-header-border: rgba(255, 255, 255, 0.1);
+}
+
+@media (min-width: 640px) {
+  [data-theme="fiestas_patrias"] .bg-theme-topbar {
+    background: linear-gradient(
+      112deg,
+      #9E1B26 0%,
+      #9E1B26 51.5%,
+      #FFFFFF 52%,
+      #FFFFFF 100%
+    );
+  }
+}
+
+/* Peruvian Flag Diagonal Grunge Button Styling (Strictly for Fiestas Patrias theme, excluding "Todo el Catálogo") */
+[data-theme="fiestas_patrias"] .btn-patria-cta {
+  background-color: #7A0D1B !important;
+  background-image:
+    radial-gradient(ellipse at center, rgba(15, 23, 42, 0.08) 35%, rgba(10, 15, 28, 0.10) 100%),
+    repeating-linear-gradient(
+      135deg,
+      rgba(0, 0, 0, 0.02) 0px,
+      rgba(0, 0, 0, 0.02) 2px,
+      transparent 2px,
+      transparent 7px
+    ),
+    linear-gradient(
+      112deg,
+      #8E1221 0%,
+      #780E1B 37%,
+      #DCE1E8 38%,
+      #F1F5F9 50%,
+      #CBD5E1 62%,
+      #780E1B 63%,
+      #8E1221 100%
+    ) !important;
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 3px rgba(10, 15, 28, 0.95), 0 0 8px rgba(10, 15, 28, 0.75);
+  border: 1.5px solid #5F0A14 !important;
+}
+
+[data-theme="fiestas_patrias"] .btn-patria-cta:hover:not(:disabled) {
+  background-image:
+    radial-gradient(ellipse at center, rgba(15, 23, 42, 0.04) 35%, rgba(10, 15, 28, 0.32) 100%),
+    repeating-linear-gradient(
+      135deg,
+      rgba(0, 0, 0, 0.00) 0px,
+      rgba(0, 0, 0, 0.00) 2px,
+      transparent 2px,
+      transparent 7px
+    ),
+    linear-gradient(
+      112deg,
+      #9E1B26 0%,
+      #86121F 37%,
+      #E2E8F0 38%,
+      #FFFFFF 50%,
+      #D6DCE5 62%,
+      #86121F 63%,
+      #9E1B26 100%
+    ) !important;
+}
+
+[data-theme="fiestas_patrias"] .btn-patria-cta svg {
+  filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.85));
 }
 
 .bg-theme-header {

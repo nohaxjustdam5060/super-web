@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CreditCard, Loader2 } from 'lucide-react';
 import axiosClient from '../api/axiosClient';
+import { triggerChristmasFirework } from '../utils/themes';
 
 export default function CheckoutButton({
   orderId,
@@ -67,9 +68,12 @@ export default function CheckoutButton({
     <div className="space-y-2">
       <button
         type="button"
-        onClick={handlePayWithMercadoPago}
+        onClick={(e) => {
+          triggerChristmasFirework(e.currentTarget);
+          handlePayWithMercadoPago();
+        }}
         disabled={loading || disabled}
-        className={`w-full bg-brand-red hover:bg-brand-red-hover text-white font-semibold py-3.5 px-6 rounded-xl flex items-center justify-center space-x-2 shadow-lg hover:shadow-red-600/20 transition-all active:scale-[0.98] text-base disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
+        className={`w-full bg-brand-red hover:bg-brand-red-hover text-white font-semibold py-3.5 px-6 rounded-xl flex items-center justify-center space-x-2 shadow-lg hover:shadow-red-600/20 transition-all active:scale-[0.98] text-base disabled:opacity-50 disabled:cursor-not-allowed btn-patria-cta ${className}`}
       >
         {loading ? (
           <>

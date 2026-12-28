@@ -1,6 +1,6 @@
 const { SystemSetting } = require('../models');
 
-const ALLOWED_THEMES = ['default', 'christmas'];
+const ALLOWED_THEMES = ['default', 'christmas', 'fiestas_patrias'];
 const THEME_SETTING_KEY = 'active_theme';
 const CACHE_TTL_MS = 60 * 1000;
 

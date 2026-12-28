@@ -357,6 +357,7 @@ export default function Navbar() {
   const serverTheme = useThemeStore((state) => state.serverTheme);
   const activeTheme = previewTheme || serverTheme;
   const isChristmasTheme = activeTheme === 'christmas';
+  const isFiestasPatrias = activeTheme === 'fiestas_patrias';
   const activeLogoSrc = getThemeLogo(activeTheme);
   const isCheckoutRoute = location.pathname === '/checkout';
 
@@ -364,7 +365,7 @@ export default function Navbar() {
     return (
       <header className="sticky top-0 z-50 bg-theme-header border-b border-theme-header shadow-sm transition-colors duration-300">
         <div className="max-w-[1440px] mx-auto px-3 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-4 min-h-[60px] md:min-h-[72px]">
-          <Link to="/" className="flex items-center justify-start shrink-0" title="Ir al Inicio - SUPERLAPTOP">
+          <Link to="/" className="flex items-center justify-start gap-2 shrink-0" title="Ir al Inicio - SUPERLAPTOP">
             <img
               src={activeLogoSrc}
               onError={(e) => {
@@ -375,6 +376,13 @@ export default function Navbar() {
               alt="SuperLaptop"
               className="h-9 sm:h-10 md:h-12 lg:h-14 w-auto max-w-[220px] sm:max-w-[260px] md:max-w-[300px] object-contain object-left"
             />
+            {isFiestasPatrias && (
+              <img
+                src="/images/escarapela.webp"
+                alt="Escarapela del Perú"
+                className="h-11 w-11 sm:h-12 sm:w-12 md:h-14 md:w-14 object-contain shrink-0"
+              />
+            )}
           </Link>
 
           <div className="flex items-center gap-3 sm:gap-5 text-xs">
@@ -458,7 +466,9 @@ export default function Navbar() {
           </div>
 
           {/* Contact Phone & Admin (Visible only on sm+ / desktop / tablet) */}
-          <div className="hidden sm:flex items-center space-x-3 text-theme-topbar text-[10px] sm:text-xs flex-shrink-0">
+          <div className={`hidden sm:flex items-center space-x-3 text-[10px] sm:text-xs flex-shrink-0 ${
+            isFiestasPatrias ? 'text-slate-900' : 'text-theme-topbar'
+          }`}>
             <a
               href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hola, tengo una consulta sobre un producto en ${STORE_NAME}`)}`}
               target="_blank"
@@ -467,13 +477,20 @@ export default function Navbar() {
               className="cursor-pointer transition-colors hover:opacity-70 flex items-center whitespace-nowrap"
             >
               <Phone
-                className="w-3.5 h-3.5 mr-1.5 text-theme-topbar-icon flex-shrink-0 stroke-[3]"
-                stroke={isChristmasTheme ? 'currentColor' : 'url(#phone-gradient)'}
+                className={`w-3.5 h-3.5 mr-1.5 flex-shrink-0 stroke-[3] ${
+                  isFiestasPatrias ? 'text-[#9E1B26]' : 'text-theme-topbar-icon'
+                }`}
+                stroke={isChristmasTheme || isFiestasPatrias ? 'currentColor' : 'url(#phone-gradient)'}
               />
               <span><span className='font-[800]'>Atención:</span> {STORE_PHONE_DISPLAY}</span>
             </a>
             {user?.role === 'admin' || user?.role === 'super_admin' ? (
-              <Link to="/admin" className="text-slate-100 font-bold hover:text-brand-red-accent hover:underline whitespace-nowrap">
+              <Link
+                to="/admin"
+                className={`font-bold hover:underline whitespace-nowrap ${
+                  isFiestasPatrias ? 'text-[#9E1B26] hover:text-slate-900' : 'text-slate-100 hover:text-brand-red-accent'
+                }`}
+              >
                 [ Panel Admin ]
               </Link>
             ) : null}
@@ -498,7 +515,7 @@ export default function Navbar() {
 
         {/* Brand Logo (Minimum gap guaranteed via overflow-hidden & max-w-full; Centered on Mobile < md, Left-aligned on Desktop md+) */}
         <div className="flex flex-1 md:flex-initial items-center justify-center md:justify-start min-w-0 overflow-hidden">
-          <Link to="/" className="flex items-center justify-center md:justify-start max-w-full min-w-0" title="SUPERLAPTOP">
+          <Link to="/" className="flex items-center justify-center md:justify-start gap-2 max-w-full min-w-0" title="SUPERLAPTOP">
             <img
               src={activeLogoSrc}
               onError={(e) => {
@@ -509,6 +526,13 @@ export default function Navbar() {
               alt="SuperLaptop"
               className="h-9 sm:h-10 md:h-12 lg:h-14 w-auto max-w-full md:max-w-[300px] object-contain md:object-left"
             />
+            {isFiestasPatrias && (
+              <img
+                src="/images/escarapela.webp"
+                alt="Escarapela del Perú"
+                className="h-11 w-11 sm:h-12 sm:w-12 md:h-14 md:w-14 lg:h-16 lg:w-16 object-contain shrink-0"
+              />
+            )}
           </Link>
         </div>
 

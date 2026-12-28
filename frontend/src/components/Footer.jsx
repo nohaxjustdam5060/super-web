@@ -52,7 +52,9 @@ const FOOTER_FEATURES = [
 export default function Footer() {
   const previewTheme = useThemeStore((state) => state.previewTheme);
   const serverTheme = useThemeStore((state) => state.serverTheme);
-  const activeLogoSrc = getThemeLogo(previewTheme || serverTheme);
+  const activeTheme = previewTheme || serverTheme;
+  const isFiestasPatrias = activeTheme === 'fiestas_patrias';
+  const activeLogoSrc = getThemeLogo(activeTheme);
 
   const [activeFeature, setActiveFeature] = useState(0);
   const [openSections, setOpenSections] = useState({
@@ -159,7 +161,7 @@ export default function Footer() {
       <div className="max-w-[1440px] mx-auto px-4 py-8 lg:py-10 grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8">
         {/* Col 1: Brand Info */}
         <div>
-          <Link to="/" className="inline-block mb-4" title="SUPERLAPTOP">
+          <Link to="/" className="inline-flex items-center gap-2 mb-4" title="SUPERLAPTOP">
             <img
               src={activeLogoSrc}
               onError={(e) => {
@@ -170,6 +172,13 @@ export default function Footer() {
               alt="SuperLaptop"
               className="h-10 md:h-12 w-auto object-contain"
             />
+            {isFiestasPatrias && (
+              <img
+                src="/images/escarapela.webp"
+                alt="Escarapela del Perú"
+                className="h-12 w-12 md:h-14 md:w-14 object-contain shrink-0"
+              />
+            )}
           </Link>
           <p className="text-sm text-gray-400 leading-relaxed mb-4">
             Tu tienda de confianza en laptops y componentes. Con garantía oficial y al mejor precio.

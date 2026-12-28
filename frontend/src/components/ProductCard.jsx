@@ -178,7 +178,7 @@ export default function ProductCard({ product }) {
 
                 <button
                   onClick={() => addItem(product, 1)}
-                  className="w-full bg-brand-red hover:bg-brand-red-hover text-white font-bold py-2 sm:py-2.5 px-2 sm:px-4 rounded-md flex items-center justify-center space-x-1.5 sm:space-x-2 shadow-md active:scale-95 transition-all text-xs sm:text-sm cursor-pointer"
+                  className="w-full bg-brand-red hover:bg-brand-red-hover text-white font-bold py-2 sm:py-2.5 px-2 sm:px-4 rounded-md flex items-center justify-center space-x-1.5 sm:space-x-2 shadow-md active:scale-95 transition-all text-xs sm:text-sm cursor-pointer btn-patria-cta"
                 >
                   <ShoppingCart className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" />
                   <span className="truncate">Agregar al Carrito</span>

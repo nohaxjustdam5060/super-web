@@ -14,6 +14,13 @@ export const STORE_THEMES = [
     description: 'Logo festivo, barra superior roja con iconos blancos y efecto nieve a 60 FPS.',
     logoPath: '/images/logov3-christmas.webp',
     swatches: ['#9E1B26', '#0F172A', '#FFFFFF']
+  },
+  {
+    id: 'fiestas_patrias',
+    name: 'Fiestas Patrias',
+    description: 'Escarapela peruana, franja blanquirroja, botones patrios y confeti festivo del 28 de julio.',
+    logoPath: DEFAULT_LOGO_PATH,
+    swatches: ['#9E1B26', '#FFFFFF', '#0F172A']
   }
 ];
 
@@ -29,12 +36,13 @@ export function getThemeLogo(theme) {
 }
 
 /**
- * Dispatches a festive firework burst at an element's center or {x, y} coordinates,
- * strictly when the active store theme is 'christmas'.
+ * Dispatches a festive burst at an element's center or {x, y} coordinates
+ * for the currently active seasonal theme ('christmas' fireworks or 'fiestas_patrias' confetti).
  */
 export function triggerChristmasFirework(target) {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
-  if (document.documentElement.getAttribute('data-theme') !== 'christmas') return;
+  const activeTheme = document.documentElement.getAttribute('data-theme');
+  if (activeTheme !== 'christmas' && activeTheme !== 'fiestas_patrias') return;
 
   let x = window.innerWidth / 2;
   let y = window.innerHeight / 2;
@@ -50,5 +58,6 @@ export function triggerChristmasFirework(target) {
     y = target.y;
   }
 
-  window.dispatchEvent(new CustomEvent('christmas:firework', { detail: { x, y } }));
+  const eventName = activeTheme === 'fiestas_patrias' ? 'fiestas:confetti' : 'christmas:firework';
+  window.dispatchEvent(new CustomEvent(eventName, { detail: { x, y } }));
 }
