@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import axiosClient from './api/axiosClient';
@@ -14,21 +14,23 @@ import SeasonalThemeLayer from './components/themes/SeasonalThemeLayer';
 import Home from './pages/Home';
 import Catalog from './pages/Catalog';
 import ProductDetail from './pages/ProductDetail';
-import Checkout from './pages/Checkout';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import ForgotPassword from './pages/ForgotPassword';
-import ResetPassword from './pages/ResetPassword';
-import Profile from './pages/Profile';
-import AdminDashboard from './pages/AdminDashboard';
-import AdminProducts from './pages/AdminProducts';
-import AdminTheme from './pages/AdminTheme';
 
-import CheckoutSuccess from './pages/CheckoutSuccess';
-import CheckoutFailure from './pages/CheckoutFailure';
-import CheckoutPending from './pages/CheckoutPending';
-import ComplaintsBookPage from './pages/ComplaintsBookPage';
-import PoliciesPage from './pages/PoliciesPage';
+// Code-split secondary, account, checkout, legal and admin routes
+const Checkout = lazy(() => import('./pages/Checkout'));
+const CheckoutSuccess = lazy(() => import('./pages/CheckoutSuccess'));
+const CheckoutFailure = lazy(() => import('./pages/CheckoutFailure'));
+const CheckoutPending = lazy(() => import('./pages/CheckoutPending'));
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
+const ResetPassword = lazy(() => import('./pages/ResetPassword'));
+const Profile = lazy(() => import('./pages/Profile'));
+const ComplaintsBookPage = lazy(() => import('./pages/ComplaintsBookPage'));
+const PoliciesPage = lazy(() => import('./pages/PoliciesPage'));
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+const AdminProducts = lazy(() => import('./pages/AdminProducts'));
+const AdminTheme = lazy(() => import('./pages/AdminTheme'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 
 import { useAuthStore } from './store/useAuthStore';
 import { useCartStore } from './store/useCartStore';
@@ -103,7 +105,14 @@ export default function App() {
       <CartDrawer />
 
       <main className="flex-1">
-        <Routes>
+        <Suspense
+          fallback={
+            <div className="min-h-[50vh] flex items-center justify-center">
+              <div className="w-8 h-8 border-2 border-gray-200 border-t-brand-red rounded-full animate-spin" />
+            </div>
+          }
+        >
+          <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/catalog" element={<Catalog />} />
           <Route path="/product/:slug" element={<ProductDetail />} />
@@ -146,8 +155,9 @@ export default function App() {
               </ProtectedAdminRoute>
             }
           />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+          <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
       </main>
 
       <WhatsAppButton />

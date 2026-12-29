@@ -532,8 +532,8 @@ exports.resetPassword = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'El token y la nueva contraseña son requeridos.' });
     }
 
-    if (password.length < 6) {
-      return res.status(400).json({ success: false, message: 'La contraseña debe tener al menos 6 caracteres.' });
+    if (password.length < 8) {
+      return res.status(400).json({ success: false, message: 'La contraseña debe tener al menos 8 caracteres.' });
     }
 
     let decoded;

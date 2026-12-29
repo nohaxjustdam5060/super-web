@@ -24,6 +24,7 @@ const { catalogLimiter } = require('../middlewares/rateLimiter');
 const { optionalAuth } = require('../middlewares/authMiddleware');
 
 router.get('/', optionalAuth, catalogLimiter, productController.getProducts);
+router.get('/home', optionalAuth, catalogLimiter, productController.getHomeProducts);
 router.get('/filters', optionalAuth, catalogLimiter, productController.getFilterOptions);
 router.get('/categories', optionalAuth, catalogLimiter, productController.getCategories);
 router.get('/brands', optionalAuth, catalogLimiter, productController.getBrands);

@@ -257,7 +257,7 @@
 [data-theme="fiestas_patrias"] .btn-patria-cta {
   background-color: #7A0D1B !important;
   background-image:
-    radial-gradient(ellipse at center, rgba(15, 23, 42, 0.08) 35%, rgba(10, 15, 28, 0.10) 100%),
+    radial-gradient(ellipse at center, rgba(15, 23, 42, 0.08) 35%, rgba(10, 15, 28, 0.20) 100%),
     repeating-linear-gradient(
       135deg,
       rgba(0, 0, 0, 0.02) 0px,

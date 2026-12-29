@@ -5,19 +5,22 @@ import { ChevronLeft, ChevronRight, ShieldCheck, Truck, CreditCard } from 'lucid
 const SLIDES = [
   {
     id: 1,
-    image: '/images/banner1-reescalado.jpeg',
+    desktopImage: '/images/banner1-desktop.jpg',
+    mobileImage: '/images/banner1-mobile.jpg',
     alt: 'SuperLaptop Banner 1',
     link: '/catalog'
   },
   {
     id: 2,
-    image: '/images/banner2-reescalado.jpeg',
+    desktopImage: '/images/banner2-desktop.jpg',
+    mobileImage: '/images/banner2-mobile.jpg',
     alt: 'SuperLaptop Banner 2',
     link: '/catalog?category_id=laptops-gaming'
   },
   {
     id: 3,
-    image: '/images/banner3-reescalado.jpeg',
+    desktopImage: '/images/banner3-desktop.jpg',
+    mobileImage: '/images/banner3-mobile.jpg',
     alt: 'SuperLaptop Banner 3',
     link: '/catalog?is_featured=true'
   }
@@ -27,12 +30,16 @@ export default function HeroCarousel() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
-  // Pre-decode banner images into memory cache on mount
+  // Defer preloading slides 2 & 3 so Slide 1 gets full bandwidth for fastest LCP
   useEffect(() => {
-    SLIDES.forEach((slide) => {
-      const img = new Image();
-      img.src = slide.image;
-    });
+    const timer = setTimeout(() => {
+      const isMobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
+      SLIDES.slice(1).forEach((slide) => {
+        const img = new Image();
+        img.src = isMobile ? slide.mobileImage : slide.desktopImage;
+      });
+    }, 1200);
+    return () => clearTimeout(timer);
   }, []);
 
   const nextSlide = useCallback(() => {
@@ -56,7 +63,7 @@ export default function HeroCarousel() {
     <div className="w-full relative overflow-hidden bg-slate-950 text-white select-none">
       {/* Clean Full-Width Advertising Banner Slider Box (3264x1274 ratio, capped to keep bottom bar visible above the fold) */}
       <div
-        className="w-full relative aspect-[3264/1274] min-h-[200px] md:max-h-[calc(100dvh-195px)] overflow-hidden bg-slate-950"
+        className="w-full relative aspect-[3264/1274] md:min-h-[200px] md:max-h-[calc(100dvh-195px)] overflow-hidden bg-slate-950"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
       >
@@ -78,13 +85,17 @@ export default function HeroCarousel() {
                 className="block w-full h-full relative cursor-pointer"
                 title={slide.alt}
               >
-                <img
-                  src={slide.image}
-                  alt={slide.alt}
-                  loading={index === 0 ? 'eager' : 'lazy'}
-                  decoding="async"
-                  className="w-full h-full object-cover object-center"
-                />
+                <picture className="block w-full h-full">
+                  <source media="(max-width: 767px)" srcSet={slide.mobileImage} />
+                  <img
+                    src={slide.desktopImage}
+                    alt={slide.alt}
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                    fetchpriority={index === 0 ? 'high' : undefined}
+                    decoding="async"
+                    className="w-full h-full object-cover object-center"
+                  />
+                </picture>
               </Link>
             </div>
           );

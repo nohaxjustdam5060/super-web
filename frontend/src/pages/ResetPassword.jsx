@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
-import { Lock, CheckCircle2, AlertCircle, ArrowLeft } from 'lucide-react';
+import { Lock, CheckCircle2, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import axiosClient from '../api/axiosClient';
 
 export default function ResetPassword() {
@@ -10,6 +10,8 @@ export default function ResetPassword() {
 
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
@@ -19,8 +21,8 @@ export default function ResetPassword() {
     setErrorMsg('');
     setSuccessMsg('');
 
-    if (password.length < 6) {
-      setErrorMsg('La contraseña debe tener al menos 6 caracteres.');
+    if (password.length < 8) {
+      setErrorMsg('La contraseña debe tener al menos 8 caracteres.');
       return;
     }
 
@@ -68,8 +70,12 @@ export default function ResetPassword() {
     <div className="max-w-md mx-auto my-12 px-4">
       <div className="bg-white p-8 rounded-3xl border border-gray-200 shadow-xl space-y-6">
         <div className="text-center space-y-2">
-          <div className="inline-flex bg-brand-red text-white p-3.5 rounded-2xl shadow-md mb-2">
-            <Lock className="w-7 h-7" />
+          <div className="inline-flex items-center justify-center mb-2">
+            <img
+              src="/images/FABI.png"
+              alt="SUPER LAPTOP"
+              className="w-12 h-12 object-contain"
+            />
           </div>
           <h2 className="text-2xl font-semibold text-gray-900">Restablecer Contraseña</h2>
           <p className="text-xs text-gray-500">Ingresa tu nueva contraseña para tu cuenta de SUPERLAPTOP</p>
@@ -84,13 +90,13 @@ export default function ResetPassword() {
 
         {successMsg ? (
           <div className="p-5 bg-emerald-50 border border-emerald-200 rounded-2xl text-center space-y-4">
-            <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto animate-bounce" />
+            <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto" />
             <h3 className="text-lg font-semibold text-emerald-900">¡Contraseña Restablecida!</h3>
             <p className="text-xs text-emerald-700 font-semibold">{successMsg}</p>
             <div className="pt-2">
               <Link
                 to="/login"
-                className="bg-brand-red hover:bg-brand-red-hover text-white font-semibold px-6 py-3 rounded-xl text-xs shadow-lg inline-block"
+                className="bg-gradient-to-r from-brand-red to-fuchsia-600 hover:opacity-95 text-white font-semibold px-6 py-3 rounded-xl text-xs shadow-lg inline-block"
               >
                 Iniciar Sesión Ahora
               </Link>
@@ -103,13 +109,23 @@ export default function ResetPassword() {
               <div className="relative">
                 <Lock className="w-4 h-4 text-gray-400 absolute left-3 top-3.5" />
                 <input
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   required
-                  placeholder="••••••••"
+                  minLength={8}
+                  placeholder="Mínimo 8 caracteres"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-300 rounded-xl py-3 pl-10 pr-4 text-sm focus:ring-2 focus:ring-brand-red"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl py-3 pl-10 pr-11 text-sm focus:ring-2 focus:ring-brand-red"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-3 top-3 text-gray-400 hover:text-gray-700 p-0.5 cursor-pointer transition-colors"
+                  title={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
               </div>
             </div>
 
@@ -118,20 +134,30 @@ export default function ResetPassword() {
               <div className="relative">
                 <Lock className="w-4 h-4 text-gray-400 absolute left-3 top-3.5" />
                 <input
-                  type="password"
+                  type={showConfirmPassword ? 'text' : 'password'}
                   required
-                  placeholder="••••••••"
+                  minLength={8}
+                  placeholder="Repite tu contraseña"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-300 rounded-xl py-3 pl-10 pr-4 text-sm focus:ring-2 focus:ring-brand-red"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl py-3 pl-10 pr-11 text-sm focus:ring-2 focus:ring-brand-red"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword((prev) => !prev)}
+                  className="absolute right-3 top-3 text-gray-400 hover:text-gray-700 p-0.5 cursor-pointer transition-colors"
+                  title={showConfirmPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  aria-label={showConfirmPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                >
+                  {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
               </div>
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-brand-red hover:bg-brand-red-hover text-white font-semibold py-3.5 px-4 rounded-xl shadow-lg transition-transform active:scale-95 text-sm"
+              className="w-full bg-gradient-to-r from-brand-red to-fuchsia-600 hover:opacity-95 text-white font-semibold py-3.5 px-4 rounded-xl shadow-lg transition-all active:scale-95 text-sm cursor-pointer disabled:opacity-50"
             >
               {loading ? 'Actualizando...' : 'Guardar Nueva Contraseña'}
             </button>

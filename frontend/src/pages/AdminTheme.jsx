@@ -56,16 +56,23 @@ export default function AdminTheme() {
   return (
     <div className="max-w-[1440px] mx-auto px-4 py-8 space-y-8">
       {/* Header Bar */}
-      <div className="bg-brand-dark text-white p-6 rounded-3xl border border-slate-800 shadow-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="border-b border-gray-200 pb-6 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
         <div>
-          <span className="text-brand-red-accent font-semibold text-xs uppercase tracking-widest">[ PANEL ADMINISTRATIVO SUPER ]</span>
-          <h1 className="text-2xl font-semibold mt-1">Tema Estacional de la Tienda</h1>
+          <span className="text-gray-500 font-semibold text-[11px] uppercase tracking-[0.18em]">
+            [ PANEL ADMINISTRATIVO SUPER ]
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-gray-900 mt-1">
+            Tema Estacional de la Tienda
+          </h1>
+          <p className="text-xs text-gray-500 mt-1">
+            Personaliza la apariencia global de la tienda para temporadas y campañas especiales
+          </p>
         </div>
         <Link
           to="/admin"
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs px-5 py-3 rounded-2xl border border-slate-700 shadow-lg transition-transform active:scale-95 cursor-pointer"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white hover:bg-gray-50 text-gray-900 border border-gray-300 font-semibold text-xs px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-4 h-4 text-gray-900" />
           <span>Volver al Dashboard</span>
         </Link>
       </div>

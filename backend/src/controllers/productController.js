@@ -5,6 +5,101 @@ const storageService = require('../services/storageService');
 
 const MAX_PUBLIC_PAGE_SIZE = 48;
 const MAX_ADMIN_PAGE_SIZE = 100;
+const HOME_CACHE_TTL_MS = 60 * 1000; // 60 seconds
+
+let homeProductsCache = {
+  data: null,
+  expiresAt: 0
+};
+
+const invalidateHomeProductsCache = () => {
+  homeProductsCache = { data: null, expiresAt: 0 };
+};
+
+const PUBLIC_PRODUCT_INCLUDE = [
+  { model: Category, as: 'category', attributes: ['id', 'name', 'slug'] },
+  { model: Brand, as: 'brand', attributes: ['id', 'name', 'slug', 'logo_url'] },
+  { model: ProductImage, as: 'images', attributes: ['id', 'image_url', 'is_primary', 'order'] }
+];
+
+exports.invalidateHomeProductsCache = invalidateHomeProductsCache;
+
+exports.getHomeProducts = async (req, res, next) => {
+  try {
+    const now = Date.now();
+    if (homeProductsCache.data && now < homeProductsCache.expiresAt) {
+      res.set('Cache-Control', 'public, max-age=60');
+      return res.json(homeProductsCache.data);
+    }
+
+    const [
+      newestWhere,
+      featuredWhere,
+      gamingWhere,
+      consumoWhere,
+      convertiblesWhere,
+      computadorasWhere
+    ] = await Promise.all([
+      searchService.buildProductSearchQuery({}),
+      searchService.buildProductSearchQuery({ is_featured: 'true' }),
+      searchService.buildProductSearchQuery({ category_id: 'laptops-gaming' }),
+      searchService.buildProductSearchQuery({ category_id: 'laptops-consumo' }),
+      searchService.buildProductSearchQuery({ category_id: 'convertibles,thinbooks' }),
+      searchService.buildProductSearchQuery({ category_id: 'computadoras-y-componentes' })
+    ]);
+
+    const querySection = (where) =>
+      Product.findAll({
+        where,
+        limit: 10,
+        order: [['createdAt', 'DESC']],
+        include: PUBLIC_PRODUCT_INCLUDE
+      });
+
+    let [newest, featured, gaming, consumo, convertibles, computadoras] = await Promise.all([
+      querySection(newestWhere),
+      querySection(featuredWhere),
+      querySection(gamingWhere),
+      querySection(consumoWhere),
+      querySection(convertiblesWhere),
+      querySection(computadorasWhere)
+    ]);
+
+    // Preserve featured fallback when no products are explicitly marked is_featured
+    if (featured.length === 0) {
+      featured = await Product.findAll({
+        where: {
+          is_active: true,
+          stock: { [Op.gt]: 0 }
+        },
+        limit: 10,
+        order: [['stock', 'DESC'], ['createdAt', 'DESC']],
+        include: PUBLIC_PRODUCT_INCLUDE
+      });
+    }
+
+    const payload = {
+      success: true,
+      newest,
+      featured,
+      gaming,
+      consumo,
+      convertibles,
+      computadoras
+    };
+
+    homeProductsCache = {
+      data: payload,
+      expiresAt: now + HOME_CACHE_TTL_MS
+    };
+
+    res.set('Cache-Control', 'public, max-age=60');
+    return res.json(payload);
+  } catch (error) {
+    console.error('[GET_HOME_PRODUCTS_ERROR]', error);
+    next(error);
+  }
+};
 
 exports.getProducts = async (req, res, next) => {
   try {

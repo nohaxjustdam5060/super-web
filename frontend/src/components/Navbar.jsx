@@ -418,11 +418,11 @@ export default function Navbar() {
         onMouseLeave={() => setIsTopBarHovered(false)}
       >
         <div className="max-w-[1440px] mx-auto px-4 w-full flex flex-row justify-between items-center h-full gap-4 sm:gap-6">
-          {/* Mobile Single-line Auto-Rotating Benefit (< sm) */}
-          <div className="sm:hidden flex items-center justify-center min-w-0 flex-1 overflow-hidden h-full">
+          {/* Single-line Auto-Rotating Benefit (<= 850px: centered on mobile, left-aligned on 640px-850px) */}
+          <div className="min-[851px]:hidden flex items-center justify-center sm:justify-start min-w-0 flex-1 overflow-hidden h-full">
             <div
               key={announcementIndex}
-              className="flex items-center text-theme-topbar font-medium truncate animate-fade-in text-[10px]"
+              className="flex items-center text-theme-topbar font-medium truncate animate-soft-enter text-[10px] sm:text-xs"
             >
               {announcementIndex === 0 ? (
                 <Truck className="w-3.5 h-3.5 mr-1.5 text-gray-200 flex-shrink-0" />
@@ -432,13 +432,13 @@ export default function Navbar() {
               <span className="truncate">
                 {announcementIndex === 0
                   ? <span>Envío Express a <span className='text-theme-topbar-accent font-[900]'>Todo el Perú</span></span> 
-                  : <span>Garantía oficial <span className='text-theme-topbar-accent font-[900]'>12 meses</span></span>}
+                  : <span>Garantía Oficial <span className='text-theme-topbar-accent font-[900]'>12 meses</span></span>}
               </span>
             </div>
           </div>
 
-          {/* Desktop Benefits with Subtle Slide-In & 10s Re-Entry Pulse (sm+) */}
-          <div className="hidden sm:flex items-center space-x-4 min-w-0">
+          {/* Desktop Benefits with Subtle Slide-In & 10s Re-Entry Pulse (> 850px) */}
+          <div className="hidden min-[851px]:flex items-center space-x-4 min-w-0">
             <span
               className={`flex items-center text-theme-topbar font-medium whitespace-nowrap transition-all ${
                 !topBarEntered
