@@ -19,7 +19,16 @@ function generateOrderConfirmationHTML(order) {
 
   const subtotalNum = Number(order.subtotal || 0);
   const discountNum = Number(order.discount_amount || 0);
-  const shippingNum = Number(order.shipping_cost || 15);
+  const shippingNum = order.shipping_cost !== undefined && order.shipping_cost !== null ? Number(order.shipping_cost) : 0;
+  const shippingMethodLabel = String(order.shipping_method || '').trim();
+  const normalizedMethod = shippingMethodLabel.toLowerCase();
+  const isPickupOrder = Boolean(address.is_pickup) || normalizedMethod.includes('recojo') || normalizedMethod.includes('pickup') || normalizedMethod.includes('tienda');
+  const shippingRowLabel = isPickupOrder ? 'Recojo en Tienda:' : `${shippingMethodLabel || 'Envío'}:`;
+  const shippingRowValue = isPickupOrder
+    ? 'Gratis'
+    : shippingNum > 0
+      ? `S/ ${shippingNum.toFixed(2)}`
+      : 'Envío a coordinar';
   const totalNum = Number(order.total || 0);
 
   const itemsTableRows = items.length > 0 
@@ -118,8 +127,8 @@ function generateOrderConfirmationHTML(order) {
                   </tr>
                   ` : ''}
                   <tr>
-                    <td style="padding: 4px 0;">Envío Express:</td>
-                    <td style="padding: 4px 0; text-align: right; font-weight: bold;">S/ ${shippingNum.toFixed(2)}</td>
+                    <td style="padding: 4px 0;">${shippingRowLabel}</td>
+                    <td style="padding: 4px 0; text-align: right; font-weight: bold;">${shippingRowValue}</td>
                   </tr>
                   <tr style="border-top: 2px solid #e2e8f0; font-size: 16px;">
                     <td style="padding: 10px 0; font-weight: 900; color: #0f172a;">TOTAL PAGADO:</td>

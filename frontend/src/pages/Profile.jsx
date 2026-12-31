@@ -464,12 +464,22 @@ export default function Profile() {
 
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 text-[11px] sm:text-xs text-gray-500">
                     <div className="flex flex-wrap items-center gap-2">
-                      {ord.shipping_method && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-gray-200 text-gray-600 font-medium">
-                          <Truck className="w-3.5 h-3.5 text-gray-800 flex-shrink-0" strokeWidth={1.8} />
-                          <span>{ord.shipping_method}</span>
-                        </span>
-                      )}
+                      {ord.shipping_method && (() => {
+                        const methodLower = String(ord.shipping_method).toLowerCase();
+                        const isPickupOrder = Boolean(ord.shipping_address?.is_pickup) || methodLower.includes('recojo') || methodLower.includes('pickup') || methodLower.includes('tienda');
+                        const shipCost = Number(ord.shipping_cost || 0);
+                        const shippingSuffix = isPickupOrder
+                          ? 'Gratis'
+                          : shipCost > 0
+                            ? `S/ ${shipCost.toFixed(2)}`
+                            : 'Envío a coordinar';
+                        return (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-gray-200 text-gray-600 font-medium">
+                            <Truck className="w-3.5 h-3.5 text-gray-800 flex-shrink-0" strokeWidth={1.8} />
+                            <span>{ord.shipping_method} • {shippingSuffix}</span>
+                          </span>
+                        );
+                      })()}
                       {ord.payment_method && (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-gray-200 text-gray-600 font-medium capitalize">
                           <CreditCard className="w-3.5 h-3.5 text-gray-800 flex-shrink-0" strokeWidth={1.8} />

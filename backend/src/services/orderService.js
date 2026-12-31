@@ -38,7 +38,8 @@ async function resolveAuthoritativeShippingMethod(shippingMethodInput, shippingA
       return {
         code: matched.code,
         name: matched.name,
-        cost: Math.max(0, Number(matched.cost) || 0)
+        // Hybrid shipping model: pickup is free (0) and express/province shipping is coordinated post-order (0 charged online)
+        cost: 0.00
       };
     }
   }
@@ -48,9 +49,9 @@ async function resolveAuthoritativeShippingMethod(shippingMethodInput, shippingA
     return { code: 'pickup', name: 'Recojo en Tienda', cost: 0.00 };
   }
   if (normalizedInput.includes('provincia') || normalizedInput.includes('province')) {
-    return { code: 'province', name: 'Envío a Provincias', cost: 25.00 };
+    return { code: 'province', name: 'Envío a Provincias', cost: 0.00 };
   }
-  return { code: 'express', name: 'Envío a domicilio', cost: 15.00 };
+  return { code: 'express', name: 'Envío a domicilio', cost: 0.00 };
 }
 
 /**

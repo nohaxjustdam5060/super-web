@@ -164,7 +164,7 @@ function SelectionRadio({ selected }) {
 function renderShippingMethodIcon(method, isSelected) {
   const code = String(method?.code || '').toLowerCase();
   const name = String(method?.name || '').toLowerCase();
-  const isPickup = code.includes('pickup') || code.includes('recojo') || name.includes('recojo') || name.includes('tienda') || Number(method?.cost) === 0;
+  const isPickup = code.includes('pickup') || code.includes('recojo') || name.includes('recojo') || name.includes('tienda');
   const isProvincia = code.includes('provincia') || code.includes('agencia') || name.includes('provincia') || name.includes('agencia');
 
   const iconClass = `w-4 h-4 flex-shrink-0 transition-colors ${
@@ -327,8 +327,9 @@ export default function Checkout() {
   // Check whether current selected shipping method is Store Pickup or Province Shipping
   const isPickup = Boolean(
     selectedShippingMethod?.code === 'pickup' ||
-    Number(selectedShippingMethod?.cost) === 0 ||
-    selectedShippingMethod?.name?.toLowerCase().includes('recojo')
+    selectedShippingMethod?.code?.toLowerCase().includes('recojo') ||
+    selectedShippingMethod?.name?.toLowerCase().includes('recojo') ||
+    selectedShippingMethod?.name?.toLowerCase().includes('tienda')
   );
 
   const isProvince = Boolean(
@@ -1090,7 +1091,13 @@ export default function Checkout() {
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                       {shippingMethods.map((method) => {
                         const isSelected = selectedShippingMethod?.id === method.id;
-                        const methodIsPickup = method.code === 'pickup' || Number(method.cost) === 0 || method.name?.toLowerCase().includes('recojo');
+                        const methodCode = String(method.code || '').toLowerCase();
+                        const methodName = String(method.name || '').toLowerCase();
+                        const methodIsPickup =
+                          methodCode.includes('pickup') ||
+                          methodCode.includes('recojo') ||
+                          methodName.includes('recojo') ||
+                          methodName.includes('tienda');
                         const displayName = method.name?.replace(/\s*\(\s*Agencia de Transporte\s*\)/i, '') || method.name;
 
                         return (
@@ -1116,8 +1123,8 @@ export default function Checkout() {
                                 ¡Gratis!
                               </span>
                             ) : (
-                              <span className="font-semibold text-[11px] sm:text-xs text-gray-800 shrink-0 whitespace-nowrap">
-                                S/ {Number(method.cost).toFixed(2)}
+                              <span className="font-semibold text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 shrink-0 whitespace-nowrap">
+                                Envío a coordinar
                               </span>
                             )}
                           </div>
@@ -1165,21 +1172,23 @@ export default function Checkout() {
                 ) : isPickup ? (
                   /* CASE A: STORE PICKUP */
                   <div key="pickup-form" className="space-y-3.5 pt-1 animate-soft-enter">
-                    {/* Store Physical Info Card (Minimalist compact layout) */}
-                    <div className="bg-white border border-gray-200 rounded-xl px-4 py-3 space-y-1">
+                    {/* Store Physical Info Banner (Flat & Sharp-Edged) */}
+                    <div className="bg-gray-100 rounded-none shadow-none border-0 px-4 py-3.5 text-xs text-gray-900 space-y-1.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-xs sm:text-sm font-semibold text-gray-900 leading-tight">
-                          Tienda Física SUPERLAPTOP — Centro de Lima
+                        <p className="font-semibold text-gray-900 flex items-center gap-1.5 leading-tight">
+                          <Store className="w-3.5 h-3.5 text-gray-900 shrink-0" strokeWidth={1.75} />
+                          <span>Tienda Física SUPERLAPTOP — Centro de Lima</span>
                         </p>
-                        <span className="text-[11px] text-gray-500 flex items-center gap-1 shrink-0 leading-tight">
-                          <Clock className="w-3.5 h-3.5 text-gray-400 shrink-0" strokeWidth={2} />
+                        <span className="text-[11px] text-gray-700 flex items-center gap-1 shrink-0 leading-tight">
+                          <Clock className="w-3.5 h-3.5 text-gray-900 shrink-0" strokeWidth={1.75} />
                           <span>Lun a Sáb: 9:30 AM – 7:30 PM</span>
                         </span>
                       </div>
-                      <p className="text-xs text-gray-600 leading-snug">
-                        Jr. Velarde 172, Lima (Alt. Wilson y Av. Bolivia, Cercado)
+                      <p className="text-xs text-gray-700 leading-snug flex items-start gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-gray-900 shrink-0 mt-0.5" strokeWidth={1.75} />
+                        <span>Jr. Velarde 172, Lima (Alt. Wilson y Av. Bolivia, Cercado)</span>
                       </p>
-                      <p className="text-[11px] text-gray-500 pt-0.5 leading-tight">
+                      <p className="text-[11px] text-gray-600 pt-1 border-t border-gray-200/80 leading-tight">
                         Presentar DNI/CE y código de pedido para retirar en tienda.
                       </p>
                     </div>
@@ -2087,7 +2096,7 @@ export default function Checkout() {
                       disabled={loading}
                       className="w-full bg-brand-red hover:bg-brand-red-hover text-white font-semibold py-3 px-6 rounded-xl flex items-center justify-center space-x-2 shadow-md transition-transform active:scale-95 text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer btn-patria-cta"
                     >
-                      <Building2 className="w-4 h-4 sm:w-5 sm:h-5" />
+                      
                       <span>Confirmar Pedido por Transferencia</span>
                     </button>
                   </div>
@@ -2179,11 +2188,11 @@ export default function Checkout() {
               <div className="flex justify-between">
                 <span>Método de Envío:</span>
                 <span className="font-medium text-gray-900">
-                  {selectedShippingMethod
-                    ? Number(selectedShippingMethod.cost) === 0
-                      ? 'Gratis'
-                      : `S/ ${Number(selectedShippingMethod.cost).toFixed(2)}`
-                    : 'S/ 15.00'}
+                  {isPickup
+                    ? 'Gratis'
+                    : shippingCost > 0
+                      ? `S/ ${shippingCost.toFixed(2)}`
+                      : 'Envío a coordinar'}
                 </span>
               </div>
               {paymentMethod === 'mercadopago' && gatewaySurcharge > 0 && (

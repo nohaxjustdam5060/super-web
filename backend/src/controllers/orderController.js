@@ -12,21 +12,21 @@ exports.getShippingMethods = async (req, res, next) => {
     });
 
     if (methods.length === 0) {
-      // Auto-seed default Peruvian shipping methods
+      // Auto-seed default Peruvian shipping methods (Hybrid model: 0 charged online)
       await ShippingMethod.bulkCreate([
         {
           name: 'Envío a domicilio',
           code: 'express',
-          description: 'Entrega rápida a domicilio en 24-48h',
-          cost: 15.00,
+          description: 'Entrega rápida a domicilio (costo a coordinar según distrito)',
+          cost: 0.00,
           estimated_delivery: '24 - 48 horas',
           is_active: true
         },
         {
           name: 'Envío a Provincias',
           code: 'province',
-          description: 'Despacho a nivel nacional vía agencia',
-          cost: 25.00,
+          description: 'Despacho a nivel nacional vía agencia (envío a coordinar)',
+          cost: 0.00,
           estimated_delivery: '48 - 72 horas',
           is_active: true
         },
@@ -44,6 +44,20 @@ exports.getShippingMethods = async (req, res, next) => {
         where: { is_active: true },
         order: [['cost', 'ASC']]
       });
+    } else {
+      // Ensure existing DB rows for express/province reflect 0.00 without requiring manual SQL updates
+      const toZero = methods.filter((m) => ['express', 'province'].includes(m.code) && Number(m.cost) !== 0);
+      if (toZero.length > 0) {
+        await ShippingMethod.update(
+          { cost: 0.00 },
+          { where: { code: ['express', 'province'] } }
+        );
+        methods.forEach((m) => {
+          if (['express', 'province'].includes(m.code)) {
+            m.setDataValue('cost', '0.00');
+          }
+        });
+      }
     }
 
     return res.json({ success: true, shippingMethods: methods });

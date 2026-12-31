@@ -222,7 +222,7 @@ const CartDrawer = memo(function CartDrawer() {
                 <span className="text-sm font-bold text-gray-900">Subtotal Estimado:</span>
                 <span className="text-xl font-bold text-gray-900">S/ {subtotal.toFixed(2)}</span>
               </div>
-              <p className="text-xs text-gray-500">Impuestos y costo de envío express calculados en el checkout.</p>
+              <p className="text-xs text-gray-500">Envío a coordinar según destino o recojo gratis en tienda.</p>
               
               <div className="space-y-2 pt-1">
                 <button
